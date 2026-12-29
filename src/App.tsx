@@ -8,7 +8,7 @@ import { Header } from './components/Header';
 import { InputPanel } from './components/InputPanel';
 import { ResultFilter, SummaryBar } from './components/SummaryBar';
 import { BatchAnalytics } from './components/BatchAnalytics';
-import { Dither } from './components/Dither';
+import { Grainient } from './components/Grainient';
 import { ResultsList } from './components/ResultsList';
 import { MastheadSpecimen, NoFilterMatches, SpecimenId, SpecimenTabs } from './components/EmptyAndErrorStates';
 import { FormatDisclaimer, FormatReferenceModal, ReferenceTab } from './components/FormatDisclaimer';
@@ -159,32 +159,35 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-screen flex-col bg-[#120f17] text-ink-primary">
-      {/* Dark black-gray Bayer Dither background (exact usage example settings) */}
+      {/* Full-page Grainient WebGL2 background */}
       <div
         aria-hidden="true"
         className="no-print pointer-events-none fixed inset-0 z-0"
       >
-        <Dither
-          waveColor="#bcbcbc"
-          backgroundColor="#120f17"
-          ditherMode="bayer"
-          colorNum={4}
-          pixelSize={2}
-          waveSpeed={0.05}
-          waveFrequency={3}
-          waveAmplitude={0.3}
-          mouseEffect="erase"
-          mouseRadius={0.3}
-          clickRipple={true}
+        <Grainient
+          colors={['#120f17', '#2a0f0a', '#9a3412', '#f97316', '#fed7aa']}
+          angle={55}
+          flow={0.8}
+          silk={0.35}
+          grainAmount={0.08}
           dpr={1.5}
         />
       </div>
 
       <div className="relative z-10 flex min-h-screen flex-col">
-      <Header onOpenReference={(tab) => setReferenceTab(tab)} />
+      {/* Transparent header + hero over the full-page Grainient background */}
+      <div className="no-print relative overflow-hidden border-b border-white/10 text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-r from-[#120f17]/70 via-[#120f17]/35 to-transparent"
+        />
 
-      {/* Official deep-navy registry masthead with subtle geometric seal watermark */}
-      <section className="no-print relative overflow-hidden bg-[#0b1633] text-white">
+        <div className="relative z-10">
+          <Header onOpenReference={(tab) => setReferenceTab(tab)} />
+        </div>
+
+        {/* Registry masthead with subtle geometric seal watermark */}
+        <section className="relative z-10 text-white">
         <svg
           aria-hidden="true"
           viewBox="0 0 400 400"
@@ -231,7 +234,8 @@ export default function App() {
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* Main workbench cleanly below the navy hero section */}
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-5 pb-12 pt-8 sm:px-8 sm:pt-10 lg:px-10">

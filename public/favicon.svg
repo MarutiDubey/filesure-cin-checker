@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d172e" />
+      <stop offset="100%" stop-color="#091022" />
+    </linearGradient>
+    <linearGradient id="stem" x1="14" y1="12" x2="14" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="55%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1e40af" />
+    </linearGradient>
+    <linearGradient id="top" x1="12" y1="18" x2="48" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="55%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    <linearGradient id="mid" x1="12" y1="38" x2="40" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="50%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+    <linearGradient id="chk-l" x1="25" y1="42" x2="36" y2="53" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="chk-r" x1="33" y1="53" x2="54" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="55%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#2dd4bf" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)" />
+  <g transform="translate(32 32) scale(0.84) translate(-32 -32)">
+    <path
+      d="M10 22C10 14 15 10 23 10H24C21.5 13.5 21 17.5 21 23V41C21 50.5 16.5 55 10 55Z"
+      fill="url(#stem)"
+    />
+    <path
+      d="M10 25C10 14.5 16.5 10 27 10H49C49 16.5 43.5 20 35.5 20H21C15 20 11 23 10 29Z"
+      fill="url(#top)"
+    />
+    <path
+      d="M10 41.5C10 31.8 15.2 26.8 23.2 26.8H40.5C40.5 32.8 36 36.8 29 36.8H19.5C14.5 36.8 11.4 39.2 10 44.2Z"
+      fill="url(#mid)"
+    />
+    <path
+      d="M25.5 45.5C26.5 43.4 29.6 40.6 31.5 40L39.4 47.9L34.7 54.4C33.7 55.4 32 55.3 31.1 54.4L25.8 49C24.8 48 24.8 46.6 25.5 45.5Z"
+      fill="url(#chk-l)"
+    />
+    <path
+      d="M32.2 48.6L51.4 29.4C52.7 28.1 54.5 29.8 55.1 32.2C55.7 34.4 55.2 36.8 53.3 38.7L37.9 54.1C36.4 55.6 33.7 55.6 32.2 54.1V48.6Z"
+      fill="url(#chk-r)"
+    />
+  </g>
+</svg>
