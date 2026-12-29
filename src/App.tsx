@@ -111,7 +111,7 @@ export default function App() {
     : [];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f4f6fa] text-ink-primary">
+    <div className="bg-dotted flex min-h-screen flex-col text-ink-primary">
       <Header
         showReference={showReference}
         onToggleReference={() => setShowReference((prev) => !prev)}

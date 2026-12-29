@@ -67,6 +67,12 @@
   font-family: 'Instrument Serif', Georgia, serif;
 }
 
+.bg-dotted {
+  background-color: #f4f6fa;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.11) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .fade-rise {
     animation: fadeRise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -87,8 +93,10 @@
 /* Clean PDF / Print report styling for CAs & lawyers */
 @media print {
   body,
-  html {
+  html,
+  .bg-dotted {
     background: #ffffff !important;
+    background-image: none !important;
     color: #0f172a !important;
   }
 
