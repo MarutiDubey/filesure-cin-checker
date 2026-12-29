@@ -137,7 +137,7 @@ export default function App() {
             return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="0.9" />;
           })}
         </svg>
-        <div className="relative z-10 mx-auto max-w-[1440px] px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-12 lg:px-10">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-12 lg:px-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
             <div className="lg:col-span-6">
               <h1 className="max-w-[16ch] font-display text-[38px] font-medium leading-[1.08] tracking-[-0.02em] text-white sm:text-[54px]">
@@ -163,9 +163,9 @@ export default function App() {
         </div>
       </section>
 
-      {/* Main workbench overlapping the navy-to-paper horizon — single declared elevation */}
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-5 pb-12 sm:px-8 lg:px-10">
-        <div className="-mt-10 rounded-2xl shadow-[0_14px_34px_-8px_rgba(11,22,51,0.12),0_2px_6px_rgba(11,22,51,0.05)]">
+      {/* Main workbench cleanly below the navy hero section */}
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6 px-5 pb-12 pt-8 sm:px-8 sm:pt-10 lg:px-10">
+        <div className="rounded-2xl shadow-[0_8px_24px_-6px_rgba(11,22,51,0.08),0_1px_3px_rgba(11,22,51,0.04)]">
           <InputPanel
             value={input}
             lineCount={lineCount}
