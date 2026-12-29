@@ -15,16 +15,19 @@ import {
 } from 'lucide-react';
 import { ValidationResult } from '../types/identifier';
 import { CinAnatomyStrip } from './CinAnatomyStrip';
+import { HighlightText } from './HighlightText';
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE_OPTIONS = [25, 50, 100] as const;
 
 type SortField = 'line' | 'identifier' | 'status' | 'state' | 'year';
 type SortDirection = 'asc' | 'desc';
 
 interface ResultsListProps {
   results: ValidationResult[];
+  searchQuery: string;
   page: number;
   onPageChange: (nextPage: number) => void;
+  onNotifyCopy?: (value: string) => void;
 }
 
 function compareResults(a: ValidationResult, b: ValidationResult, field: SortField): number {
@@ -49,10 +52,17 @@ function compareResults(a: ValidationResult, b: ValidationResult, field: SortFie
   }
 }
 
-export function ResultsList({ results, page, onPageChange }: ResultsListProps) {
+export function ResultsList({
+  results,
+  searchQuery,
+  page,
+  onPageChange,
+  onNotifyCopy,
+}: ResultsListProps) {
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set());
   const [sortField, setSortField] = useState<SortField>('line');
   const [sortDir, setSortDir] = useState<SortDirection>('asc');
+  const [pageSize, setPageSize] = useState<number>(50);
 
   const sortedResults =
     sortField === 'line' && sortDir === 'asc'
@@ -62,10 +72,10 @@ export function ResultsList({ results, page, onPageChange }: ResultsListProps) {
           return sortDir === 'asc' ? base : -base;
         });
 
-  const totalPages = Math.max(1, Math.ceil(sortedResults.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(sortedResults.length / pageSize));
   const safePage = Math.min(page, totalPages);
-  const startIndex = (safePage - 1) * PAGE_SIZE;
-  const pageItems = sortedResults.slice(startIndex, startIndex + PAGE_SIZE);
+  const startIndex = (safePage - 1) * pageSize;
+  const pageItems = sortedResults.slice(startIndex, startIndex + pageSize);
 
   function toggleRow(key: string) {
     setExpandedKeys((prev) => {
@@ -160,8 +170,10 @@ export function ResultsList({ results, page, onPageChange }: ResultsListProps) {
                 <DesktopRow
                   key={rowKey}
                   result={result}
+                  searchQuery={searchQuery}
                   isExpanded={isExpanded}
                   onToggle={() => toggleRow(rowKey)}
+                  onNotifyCopy={onNotifyCopy}
                 />
               );
             })}
@@ -178,43 +190,66 @@ export function ResultsList({ results, page, onPageChange }: ResultsListProps) {
             <MobileCard
               key={rowKey}
               result={result}
+              searchQuery={searchQuery}
               isExpanded={isExpanded}
               onToggle={() => toggleRow(rowKey)}
+              onNotifyCopy={onNotifyCopy}
             />
           );
         })}
       </div>
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t hairline px-5 py-3 text-xs text-ink-muted">
-          <span className="font-mono tabular-nums">
-            Showing {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, results.length)} of{' '}
-            {results.length.toLocaleString()}
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={safePage <= 1}
-              onClick={() => onPageChange(safePage - 1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border hairline bg-surface text-ink-secondary transition-colors duration-150 ease-smooth hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
-              aria-label="Previous page"
-            >
-              <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
-            </button>
-            <span className="px-2 font-mono tabular-nums text-ink-secondary">
-              {safePage} / {totalPages}
+      {/* Pagination + page size selector */}
+      {(totalPages > 1 || results.length > 25) && (
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t hairline px-5 py-3 text-xs text-ink-muted">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono tabular-nums">
+              Showing {startIndex + 1}–{Math.min(startIndex + pageSize, results.length)} of{' '}
+              {results.length.toLocaleString()}
             </span>
-            <button
-              type="button"
-              disabled={safePage >= totalPages}
-              onClick={() => onPageChange(safePage + 1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border hairline bg-surface text-ink-secondary transition-colors duration-150 ease-smooth hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
-              aria-label="Next page"
-            >
-              <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
-            </button>
+            <label className="inline-flex items-center gap-1.5">
+              <span>Per page</span>
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  onPageChange(1);
+                }}
+                className="h-7 rounded-md border hairline bg-surface px-2 font-mono text-xs text-ink-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+              >
+                {PAGE_SIZE_OPTIONS.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
+          {totalPages > 1 && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => onPageChange(safePage - 1)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border hairline bg-surface text-ink-secondary transition-colors duration-150 ease-smooth hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+              </button>
+              <span className="px-2 font-mono tabular-nums text-ink-secondary">
+                {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => onPageChange(safePage + 1)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border hairline bg-surface text-ink-secondary transition-colors duration-150 ease-smooth hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -261,11 +296,19 @@ function SortableTh({ label, field, activeField, dir, onSort, className = '' }: 
 
 interface RowProps {
   result: ValidationResult;
+  searchQuery: string;
   isExpanded: boolean;
   onToggle: () => void;
+  onNotifyCopy?: (value: string) => void;
 }
 
-function InlineCopyButton({ value }: { value: string }) {
+function InlineCopyButton({
+  value,
+  onNotifyCopy,
+}: {
+  value: string;
+  onNotifyCopy?: (value: string) => void;
+}) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy(event: React.MouseEvent) {
@@ -273,6 +316,7 @@ function InlineCopyButton({ value }: { value: string }) {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      onNotifyCopy?.(value);
       setTimeout(() => setCopied(false), 1200);
     } catch {
       // Clipboard may be blocked in restricted contexts
@@ -296,7 +340,7 @@ function InlineCopyButton({ value }: { value: string }) {
   );
 }
 
-function DesktopRow({ result, isExpanded, onToggle }: RowProps) {
+function DesktopRow({ result, searchQuery, isExpanded, onToggle, onNotifyCopy }: RowProps) {
   const { entry, isValid, details, issues, warnings, statusLabel, cinSegments } = result;
   const isNumericYear = details ? /^[0-9]{4}$/.test(details.incorporationYear) : false;
 
@@ -314,9 +358,9 @@ function DesktopRow({ result, isExpanded, onToggle }: RowProps) {
         <td className="py-3.5 px-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-mono text-[13px] font-medium text-ink-primary tabular-nums">
-              {entry.normalized}
+              <HighlightText text={entry.normalized} query={searchQuery} />
             </span>
-            <InlineCopyButton value={entry.normalized} />
+            <InlineCopyButton value={entry.normalized} onNotifyCopy={onNotifyCopy} />
             {entry.isDuplicate && (
               <span className="rounded bg-status-warnSoft px-1.5 py-0.5 text-[11px] font-medium text-status-warn">
                 Dup #{entry.duplicateOfLine}
@@ -325,7 +369,7 @@ function DesktopRow({ result, isExpanded, onToggle }: RowProps) {
           </div>
           {!isValid && issues.length > 0 && (
             <p className="mt-1 text-xs leading-snug text-status-invalid">
-              {issues[0].message}
+              <HighlightText text={issues[0].message} query={searchQuery} />
               {issues.length > 1 ? ` (+${issues.length - 1} more)` : ''}
             </p>
           )}
@@ -340,32 +384,39 @@ function DesktopRow({ result, isExpanded, onToggle }: RowProps) {
           {details ? details.listingStatus : '—'}
         </td>
         <td className="py-3.5 px-3 whitespace-nowrap text-ink-secondary">
-          {details
-            ? cinSegments?.stateCode
-              ? `${cinSegments.stateLabel} (${cinSegments.stateCode})`
-              : details.state
-            : '—'}
+          {details ? (
+            <HighlightText
+              text={
+                cinSegments?.stateCode
+                  ? `${cinSegments.stateLabel} (${cinSegments.stateCode})`
+                  : details.state
+              }
+              query={searchQuery}
+            />
+          ) : (
+            '—'
+          )}
         </td>
         <td
           className={`py-3.5 px-3 whitespace-nowrap text-ink-secondary ${
             isNumericYear ? 'font-mono text-[13px] tabular-nums' : 'text-ink-muted'
           }`}
         >
-          {details ? details.incorporationYear : '—'}
+          {details ? <HighlightText text={details.incorporationYear} query={searchQuery} /> : '—'}
         </td>
         <td className="py-3.5 px-3 whitespace-nowrap text-ink-secondary">
           {details ? (
             cinSegments?.companyType ? (
               <span title={details.companyType} className="inline-flex items-center gap-1.5">
                 <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-xs font-medium text-ink-primary">
-                  {cinSegments.companyType}
+                  <HighlightText text={cinSegments.companyType} query={searchQuery} />
                 </span>
                 <span className="hidden text-xs text-ink-secondary xl:inline">
-                  {cinSegments.companyTypeLabel}
+                  <HighlightText text={cinSegments.companyTypeLabel ?? ''} query={searchQuery} />
                 </span>
               </span>
             ) : (
-              details.companyType
+              <HighlightText text={details.companyType} query={searchQuery} />
             )
           ) : (
             '—'
@@ -394,7 +445,7 @@ function DesktopRow({ result, isExpanded, onToggle }: RowProps) {
       {isExpanded && (
         <tr className="bg-canvas/50">
           <td colSpan={9} className="px-5 py-4">
-            <ExpandedDetails result={result} />
+            <ExpandedDetails result={result} onNotifyCopy={onNotifyCopy} />
           </td>
         </tr>
       )}
@@ -402,7 +453,7 @@ function DesktopRow({ result, isExpanded, onToggle }: RowProps) {
   );
 }
 
-function MobileCard({ result, isExpanded, onToggle }: RowProps) {
+function MobileCard({ result, searchQuery, isExpanded, onToggle, onNotifyCopy }: RowProps) {
   const { entry, isValid, details, issues, warnings, statusLabel } = result;
   const isNumericYear = details ? /^[0-9]{4}$/.test(details.incorporationYear) : false;
 
@@ -415,7 +466,7 @@ function MobileCard({ result, isExpanded, onToggle }: RowProps) {
               #{entry.lineNumber}
             </span>
             <span className="break-all font-mono text-sm font-medium text-ink-primary tabular-nums">
-              {entry.normalized}
+              <HighlightText text={entry.normalized} query={searchQuery} />
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -480,7 +531,7 @@ function MobileCard({ result, isExpanded, onToggle }: RowProps) {
 
       {isExpanded && (
         <div className="mt-3 border-t hairline pt-3">
-          <ExpandedDetails result={result} />
+          <ExpandedDetails result={result} onNotifyCopy={onNotifyCopy} />
         </div>
       )}
     </div>
@@ -524,7 +575,13 @@ function StatusBadge({
   );
 }
 
-function ExpandedDetails({ result }: { result: ValidationResult }) {
+function ExpandedDetails({
+  result,
+  onNotifyCopy,
+}: {
+  result: ValidationResult;
+  onNotifyCopy?: (value: string) => void;
+}) {
   const { cinSegments, issues, warnings, entry, kind, isValid } = result;
   const [copied, setCopied] = useState(false);
 
@@ -532,6 +589,7 @@ function ExpandedDetails({ result }: { result: ValidationResult }) {
     try {
       await navigator.clipboard.writeText(entry.normalized);
       setCopied(true);
+      onNotifyCopy?.(entry.normalized);
       setTimeout(() => setCopied(false), 1500);
     } catch {
       // Clipboard API may be blocked in restricted contexts

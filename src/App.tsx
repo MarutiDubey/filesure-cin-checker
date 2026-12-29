@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 import { SAMPLE_IDENTIFIERS_TEXT } from './data/sampleIdentifiers';
 import { checkIdentifiers, CheckBatchOutput } from './lib/checkIdentifiers';
 import { downloadCsv } from './lib/exportResults';
@@ -23,8 +24,29 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
   const [showReference, setShowReference] = useState(false);
+  const [copiedToast, setCopiedToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const lineCount = countNonEmptyLines(input);
+
+  function showCopyToast(value: string) {
+    setCopiedToast(value);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setCopiedToast(null);
+      toastTimerRef.current = null;
+    }, 2200);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
@@ -196,7 +218,13 @@ export default function App() {
             />
 
             {filteredResults.length > 0 ? (
-              <ResultsList results={filteredResults} page={page} onPageChange={setPage} />
+              <ResultsList
+                results={filteredResults}
+                searchQuery={searchQuery}
+                page={page}
+                onPageChange={setPage}
+                onNotifyCopy={showCopyToast}
+              />
             ) : (
               <NoFilterMatches
                 onReset={() => {
@@ -211,6 +239,19 @@ export default function App() {
       </main>
 
       <FormatDisclaimer />
+
+      {copiedToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="no-print fade-rise fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-lg border border-white/15 bg-[#0b1633] px-3.5 py-2.5 text-xs font-medium text-white shadow-[0_12px_28px_rgba(11,22,51,0.28)]"
+        >
+          <Check className="h-3.5 w-3.5 shrink-0 text-[#f5c96b]" strokeWidth={2} />
+          <span>
+            Copied <span className="font-mono text-[#f5c96b]">{copiedToast}</span>
+          </span>
+        </div>
+      )}
     </div>
   );
 }
