@@ -14,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { ValidationResult } from '../types/identifier';
+import { getQuickFixSuggestion } from '../lib/fixBatch';
 import { CinAnatomyStrip } from './CinAnatomyStrip';
 import { HighlightText } from './HighlightText';
 
@@ -28,6 +29,7 @@ interface ResultsListProps {
   page: number;
   onPageChange: (nextPage: number) => void;
   onNotifyCopy?: (value: string) => void;
+  onQuickFix?: (lineNumber: number, replacement: string) => void;
 }
 
 function compareResults(a: ValidationResult, b: ValidationResult, field: SortField): number {
@@ -58,6 +60,7 @@ export function ResultsList({
   page,
   onPageChange,
   onNotifyCopy,
+  onQuickFix,
 }: ResultsListProps) {
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set());
   const [sortField, setSortField] = useState<SortField>('line');
@@ -174,6 +177,7 @@ export function ResultsList({
                   isExpanded={isExpanded}
                   onToggle={() => toggleRow(rowKey)}
                   onNotifyCopy={onNotifyCopy}
+                  onQuickFix={onQuickFix}
                 />
               );
             })}
@@ -194,6 +198,7 @@ export function ResultsList({
               isExpanded={isExpanded}
               onToggle={() => toggleRow(rowKey)}
               onNotifyCopy={onNotifyCopy}
+              onQuickFix={onQuickFix}
             />
           );
         })}
@@ -300,6 +305,7 @@ interface RowProps {
   isExpanded: boolean;
   onToggle: () => void;
   onNotifyCopy?: (value: string) => void;
+  onQuickFix?: (lineNumber: number, replacement: string) => void;
 }
 
 function InlineCopyButton({
@@ -340,9 +346,17 @@ function InlineCopyButton({
   );
 }
 
-function DesktopRow({ result, searchQuery, isExpanded, onToggle, onNotifyCopy }: RowProps) {
+function DesktopRow({
+  result,
+  searchQuery,
+  isExpanded,
+  onToggle,
+  onNotifyCopy,
+  onQuickFix,
+}: RowProps) {
   const { entry, isValid, details, issues, warnings, statusLabel, cinSegments } = result;
   const isNumericYear = details ? /^[0-9]{4}$/.test(details.incorporationYear) : false;
+  const quickFix = getQuickFixSuggestion(result);
 
   return (
     <>
@@ -365,6 +379,18 @@ function DesktopRow({ result, searchQuery, isExpanded, onToggle, onNotifyCopy }:
               <span className="rounded bg-status-warnSoft px-1.5 py-0.5 text-[11px] font-medium text-status-warn">
                 Dup #{entry.duplicateOfLine}
               </span>
+            )}
+            {quickFix && onQuickFix && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onQuickFix(entry.lineNumber, quickFix);
+                }}
+                className="no-print rounded border border-[#138808]/40 bg-[#f0fdf4] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#138808] transition-colors duration-150 ease-smooth hover:bg-[#138808] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#138808]"
+              >
+                Fix → {quickFix}
+              </button>
             )}
           </div>
           {!isValid && issues.length > 0 && (
@@ -453,9 +479,17 @@ function DesktopRow({ result, searchQuery, isExpanded, onToggle, onNotifyCopy }:
   );
 }
 
-function MobileCard({ result, searchQuery, isExpanded, onToggle, onNotifyCopy }: RowProps) {
+function MobileCard({
+  result,
+  searchQuery,
+  isExpanded,
+  onToggle,
+  onNotifyCopy,
+  onQuickFix,
+}: RowProps) {
   const { entry, isValid, details, issues, warnings, statusLabel } = result;
   const isNumericYear = details ? /^[0-9]{4}$/.test(details.incorporationYear) : false;
+  const quickFix = getQuickFixSuggestion(result);
 
   return (
     <div className="p-4">
@@ -475,6 +509,15 @@ function MobileCard({ result, searchQuery, isExpanded, onToggle, onNotifyCopy }:
               <span className="rounded bg-status-warnSoft px-1.5 py-0.5 text-[11px] font-medium text-status-warn">
                 Duplicate of #{entry.duplicateOfLine}
               </span>
+            )}
+            {quickFix && onQuickFix && (
+              <button
+                type="button"
+                onClick={() => onQuickFix(entry.lineNumber, quickFix)}
+                className="no-print rounded border border-[#138808]/40 bg-[#f0fdf4] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#138808] hover:bg-[#138808] hover:text-white"
+              >
+                Fix → {quickFix}
+              </button>
             )}
           </div>
         </div>

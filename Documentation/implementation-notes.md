@@ -11,8 +11,8 @@
 ### Implemented and verified
 - **Vite + React + TypeScript + Tailwind CSS + Vitest** project scaffold (`package.json`, `tsconfig.json`, `vite.config.ts`, `tailwind.config.js`, `postcss.config.js`, `index.html`).
 - **Types & reference data:** `src/types/identifier.ts`, `src/data/mcaCodes.ts`, `src/data/sampleIdentifiers.ts`.
-- **Pure validation & export engine (zero React imports):** `parseInput.ts`, `validateCin.ts`, `validateLlpin.ts`, `checkIdentifiers.ts`, `exportResults.ts`.
-- **Automated unit tests:** 3 test files, **16 / 16 tests passed** via `npm test -- --run`.
+- **Pure validation & export engine (zero React imports):** `parseInput.ts`, `validateCin.ts`, `validateLlpin.ts`, `checkIdentifiers.ts`, `exportResults.ts` (RFC-4180 + formula-injection guard), `caretInspector.ts`, `fixBatch.ts`.
+- **Automated unit tests:** 5 test files, **26 / 26 tests passed** via `npm test -- --run`.
 - **Type-check & production build:** `tsc -b && vite build` passed cleanly (`dist/index.html`, `dist/assets/index-yIKm4EAn.css`, `dist/assets/index-DH_cA0YN.js`).
 - **Bug caught & fixed during testing:** `classifyIdentifier()` originally classified `NOT-VALID` as `LLPIN` because its regex allowed letters-only suffixes. Fixed to require at least one digit after the hyphen (or `^[A-Z]{3}[0-9]{4}$` for missing-hyphen LLPINs).
 

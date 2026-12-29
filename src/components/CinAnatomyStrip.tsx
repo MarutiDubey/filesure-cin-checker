@@ -95,13 +95,18 @@ export function CinAnatomyStrip({ segments, issues = [] }: CinAnatomyStripProps)
               >
                 {item.value}
               </span>
-              <span
-                className={`mt-1 text-[11px] font-medium whitespace-nowrap ${
-                  hasError ? 'text-status-invalid' : 'text-ink-muted'
-                }`}
-              >
-                {item.position}
-              </span>
+              {hasError ? (
+                <span
+                  aria-label={`Error at positions ${item.position}`}
+                  className="mt-1 font-mono text-[11px] font-semibold tracking-[0.06em] text-status-invalid whitespace-nowrap"
+                >
+                  {'^'.repeat(item.value.length)}
+                </span>
+              ) : (
+                <span className="mt-1 text-[11px] font-medium text-ink-muted whitespace-nowrap">
+                  {item.position}
+                </span>
+              )}
             </div>
           );
         })}

@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, RotateCcw, Sparkles, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle2, RotateCcw, Sparkles, Upload, Wand2 } from 'lucide-react';
 import { MAX_RECOMMENDED_BATCH_SIZE } from '../data/mcaCodes';
+import { CaretInfo, inspectCaret } from '../lib/caretInspector';
+import { needsBatchCleanup } from '../lib/fixBatch';
 
 interface InputPanelProps {
   value: string;
@@ -9,6 +11,7 @@ interface InputPanelProps {
   onChange: (next: string) => void;
   onSubmit: () => void;
   onLoadSample: () => void;
+  onCleanBatch: () => void;
   onClear: () => void;
 }
 
@@ -19,14 +22,21 @@ export function InputPanel({
   onChange,
   onSubmit,
   onLoadSample,
+  onCleanBatch,
   onClear,
 }: InputPanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [caretInfo, setCaretInfo] = useState<CaretInfo | null>(null);
 
   const totalLines = Math.max(6, value.split(/\r?\n/).length);
   const showGutter = totalLines <= 1000;
+  const canClean = needsBatchCleanup(value);
+
+  function updateCaret(target: HTMLTextAreaElement) {
+    setCaretInfo(inspectCaret(target.value, target.selectionStart ?? 0));
+  }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
@@ -101,11 +111,36 @@ export function InputPanel({
         List of CINs and LLPINs, one per line
       </label>
 
+      {/* Live Caret Segment Ruler — shows which CIN/LLPIN segment your cursor is editing */}
+      {caretInfo && caretInfo.kind !== 'EMPTY' && (
+        <div
+          aria-live="polite"
+          className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs ${
+            caretInfo.isError
+              ? 'border-status-invalid/30 bg-status-invalidSoft text-status-invalid'
+              : 'hairline bg-[#eef0e6]/75 text-[#3d4433]'
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded bg-[#0b1633] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#f5c96b] tabular-nums">
+              {caretInfo.kind}
+            </span>
+            <span className="font-mono text-[11px] tabular-nums opacity-80">
+              Ln {caretInfo.lineNumber} · Col {caretInfo.column}/{caretInfo.lineLength}
+            </span>
+            <span className="font-medium">
+              [{caretInfo.positionRange}] {caretInfo.segmentLabel}
+            </span>
+          </div>
+          <span className="truncate font-mono text-[11px]">{caretInfo.decodedHint}</span>
+        </div>
+      )}
+
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`relative mt-4 flex overflow-hidden rounded-lg border bg-canvas transition-colors duration-150 ease-smooth focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/25 ${
+        className={`relative mt-2.5 flex overflow-hidden rounded-lg border bg-canvas transition-colors duration-150 ease-smooth focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/25 ${
           isDragging
             ? 'border-accent bg-accent-soft/60 ring-2 ring-accent/25'
             : emptySubmitError
@@ -128,7 +163,14 @@ export function InputPanel({
         <textarea
           id="identifier-input"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            onChange(e.target.value);
+            updateCaret(e.target);
+          }}
+          onClick={(e) => updateCaret(e.currentTarget)}
+          onKeyUp={(e) => updateCaret(e.currentTarget)}
+          onFocus={(e) => updateCaret(e.currentTarget)}
+          onBlur={() => setCaretInfo(null)}
           onKeyDown={handleKeyDown}
           onScroll={handleScroll}
           rows={6}
@@ -199,6 +241,17 @@ export function InputPanel({
               <Upload className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
               <span>Import file</span>
             </button>
+
+            {canClean && (
+              <button
+                type="button"
+                onClick={onCleanBatch}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#cfd5c3] bg-[#eef0e6] px-3.5 text-sm font-medium text-[#3d4433] transition-colors duration-150 ease-smooth hover:bg-[#e3e7d7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
+              >
+                <Wand2 className="h-4 w-4" strokeWidth={1.5} />
+                <span>Clean batch</span>
+              </button>
+            )}
 
             {value.length > 0 && (
               <button

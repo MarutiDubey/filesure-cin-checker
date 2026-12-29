@@ -11,6 +11,7 @@ interface SummaryBarProps {
   onFilterChange: (filter: ResultFilter) => void;
   onSearchChange: (query: string) => void;
   onExportCsv: () => void;
+  onRemoveDuplicates?: () => void;
 }
 
 export function SummaryBar({
@@ -20,6 +21,7 @@ export function SummaryBar({
   onFilterChange,
   onSearchChange,
   onExportCsv,
+  onRemoveDuplicates,
 }: SummaryBarProps) {
   const filters: { id: ResultFilter; label: string; count: number }[] = [
     { id: 'all', label: 'All', count: summary.total },
@@ -141,6 +143,16 @@ export function SummaryBar({
               className="h-8 w-full rounded-md border hairline bg-surface pl-8 pr-3 text-sm text-ink-primary placeholder:text-ink-muted transition-colors duration-150 ease-smooth focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
           </div>
+
+          {summary.duplicateCount > 0 && onRemoveDuplicates && (
+            <button
+              type="button"
+              onClick={onRemoveDuplicates}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-[#d99b26]/50 bg-[#fef9ec] px-3 text-xs font-medium text-[#0b1633] transition-colors duration-150 ease-smooth hover:bg-[#f5c96b]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d99b26]"
+            >
+              <span>Remove duplicates</span>
+            </button>
+          )}
 
           <button
             type="button"

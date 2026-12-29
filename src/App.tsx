@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { SAMPLE_IDENTIFIERS_TEXT } from './data/sampleIdentifiers';
 import { checkIdentifiers, CheckBatchOutput } from './lib/checkIdentifiers';
+import { cleanBatchText, replaceLine } from './lib/fixBatch';
 import { downloadCsv } from './lib/exportResults';
 import { Header } from './components/Header';
 import { InputPanel } from './components/InputPanel';
@@ -85,6 +86,28 @@ export default function App() {
   function handleLoadSample() {
     setInput(SAMPLE_IDENTIFIERS_TEXT);
     runValidation(SAMPLE_IDENTIFIERS_TEXT);
+  }
+
+  function handleCleanBatch() {
+    const cleaned = cleanBatchText(input, false);
+    setInput(cleaned);
+    if (cleaned) {
+      runValidation(cleaned);
+    }
+  }
+
+  function handleRemoveDuplicates() {
+    const deduped = cleanBatchText(input, true);
+    setInput(deduped);
+    if (deduped) {
+      runValidation(deduped);
+    }
+  }
+
+  function handleQuickFix(lineNumber: number, replacement: string) {
+    const updated = replaceLine(input, lineNumber, replacement);
+    setInput(updated);
+    runValidation(updated);
   }
 
   function handleClear() {
@@ -196,6 +219,7 @@ export default function App() {
             onChange={handleInputChange}
             onSubmit={() => runValidation(input)}
             onLoadSample={handleLoadSample}
+            onCleanBatch={handleCleanBatch}
             onClear={handleClear}
           />
         </div>
@@ -215,6 +239,7 @@ export default function App() {
               onFilterChange={handleFilterChange}
               onSearchChange={handleSearchChange}
               onExportCsv={() => downloadCsv(filteredResults)}
+              onRemoveDuplicates={handleRemoveDuplicates}
             />
 
             {filteredResults.length > 0 ? (
@@ -224,6 +249,7 @@ export default function App() {
                 page={page}
                 onPageChange={setPage}
                 onNotifyCopy={showCopyToast}
+                onQuickFix={handleQuickFix}
               />
             ) : (
               <NoFilterMatches
