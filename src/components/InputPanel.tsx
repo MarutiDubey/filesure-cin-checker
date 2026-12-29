@@ -1,13 +1,23 @@
 import { useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, RotateCcw, Sparkles, Upload, Wand2 } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  ListChecks,
+  RotateCcw,
+  Trash2,
+  Upload,
+  Wand2,
+} from 'lucide-react';
 import { MAX_RECOMMENDED_BATCH_SIZE } from '../data/mcaCodes';
 import { CaretInfo, inspectCaret } from '../lib/caretInspector';
 import { needsBatchCleanup } from '../lib/fixBatch';
+import { ValidationResult } from '../types/identifier';
 
 interface InputPanelProps {
   value: string;
   lineCount: number;
   emptySubmitError: boolean;
+  results?: ValidationResult[];
   onChange: (next: string) => void;
   onSubmit: () => void;
   onLoadSample: () => void;
@@ -19,6 +29,7 @@ export function InputPanel({
   value,
   lineCount,
   emptySubmitError,
+  results = [],
   onChange,
   onSubmit,
   onLoadSample,
@@ -33,6 +44,13 @@ export function InputPanel({
   const totalLines = Math.max(6, value.split(/\r?\n/).length);
   const showGutter = totalLines <= 1000;
   const canClean = needsBatchCleanup(value);
+
+  const statusByLine = new Map<number, 'valid' | 'warn' | 'invalid'>();
+  for (const r of results) {
+    if (!r.isValid) statusByLine.set(r.entry.lineNumber, 'invalid');
+    else if (r.warnings.length > 0) statusByLine.set(r.entry.lineNumber, 'warn');
+    else statusByLine.set(r.entry.lineNumber, 'valid');
+  }
 
   function updateCaret(target: HTMLTextAreaElement) {
     setCaretInfo(inspectCaret(target.value, target.selectionStart ?? 0));
@@ -87,17 +105,17 @@ export function InputPanel({
   return (
     <section
       aria-labelledby="input-heading"
-      className="no-print rounded-2xl bg-surface p-5 sm:p-6"
+      className="no-print rounded-2xl border hairline bg-surface p-5 shadow-[0_8px_24px_-6px_rgba(11,22,51,0.16)] sm:p-6"
     >
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <div>
-          <h2 id="input-heading" className="text-lg font-medium text-ink-primary">
+        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <h2 id="input-heading" className="text-[15px] font-semibold text-ink-primary">
             Paste CINs or LLPINs
           </h2>
-          <p className="mt-1 text-sm text-ink-secondary">
-            One identifier per line, or drop a <span className="font-mono text-xs">.txt</span> /{' '}
-            <span className="font-mono text-xs">.csv</span> file. Runs locally in your browser.
-          </p>
+          <span className="text-xs text-ink-muted">
+            (one per line, <span className="font-mono">.txt</span> /{' '}
+            <span className="font-mono">.csv</span> drop supported)
+          </span>
         </div>
 
         <span className="font-mono text-xs text-ink-muted tabular-nums">
@@ -107,18 +125,14 @@ export function InputPanel({
         </span>
       </div>
 
-      <label htmlFor="identifier-input" className="sr-only">
-        List of CINs and LLPINs, one per line
-      </label>
-
-      {/* Live Caret Segment Ruler — shows which CIN/LLPIN segment your cursor is editing */}
+      {/* Live Caret Segment Ruler */}
       {caretInfo && caretInfo.kind !== 'EMPTY' && (
         <div
           aria-live="polite"
           className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs ${
             caretInfo.isError
               ? 'border-status-invalid/30 bg-status-invalidSoft text-status-invalid'
-              : 'hairline bg-[#eef0e6]/75 text-[#3d4433]'
+              : 'hairline bg-[#eef0e6]/80 text-[#3d4433]'
           }`}
         >
           <div className="flex flex-wrap items-center gap-2">
@@ -136,11 +150,15 @@ export function InputPanel({
         </div>
       )}
 
+      <label htmlFor="identifier-input" className="sr-only">
+        List of CINs and LLPINs, one per line
+      </label>
+
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`relative mt-2.5 flex overflow-hidden rounded-lg border bg-canvas transition-colors duration-150 ease-smooth focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/25 ${
+        className={`relative mt-3 flex overflow-hidden rounded-xl border bg-surface transition-colors duration-150 ease-smooth focus-within:ring-2 focus-within:ring-accent/20 ${
           isDragging
             ? 'border-accent bg-accent-soft/60 ring-2 ring-accent/25'
             : emptySubmitError
@@ -152,11 +170,28 @@ export function InputPanel({
           <div
             ref={gutterRef}
             aria-hidden="true"
-            className="hidden max-h-[420px] select-none overflow-hidden border-r hairline bg-raised/45 px-2.5 py-3.5 text-right font-mono text-[13px] leading-7 text-ink-muted/70 tabular-nums sm:block"
+            className="hidden max-h-[380px] select-none overflow-hidden border-r hairline bg-canvas py-3.5 text-right font-mono text-[13px] leading-7 text-ink-muted/75 tabular-nums sm:block"
           >
-            {Array.from({ length: totalLines }, (_, idx) => (
-              <div key={idx}>{idx + 1}</div>
-            ))}
+            {Array.from({ length: totalLines }, (_, idx) => {
+              const ln = idx + 1;
+              const st = statusByLine.get(ln);
+              return (
+                <div
+                  key={ln}
+                  className={`border-l-2 pl-2.5 pr-2.5 ${
+                    st === 'invalid'
+                      ? 'border-l-status-invalid bg-red-50/90 font-medium text-status-invalid'
+                      : st === 'warn'
+                        ? 'border-l-[#d99b26] bg-amber-50/60 text-status-warn'
+                        : st === 'valid'
+                          ? 'border-l-[#138808]/60 text-ink-muted'
+                          : 'border-l-transparent'
+                  }`}
+                >
+                  {ln}
+                </div>
+              );
+            })}
           </div>
         )}
 
@@ -177,105 +212,100 @@ export function InputPanel({
           spellCheck={false}
           autoCapitalize="characters"
           placeholder={'L17110MH1973PLC019786\nU74999DL2020PTC123456\nAAA-1234'}
-          className="max-h-[420px] min-h-[168px] w-full resize-y bg-transparent px-4 py-3.5 font-mono text-[15px] leading-7 text-ink-primary placeholder:text-ink-muted/70 focus:outline-none"
+          className="max-h-[380px] min-h-[168px] w-full resize-y bg-transparent px-4 py-3.5 font-mono text-[14px] leading-7 text-ink-primary placeholder:text-ink-muted/65 focus:outline-none sm:text-[15px]"
         />
 
         {isDragging && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-accent-soft/85 text-sm font-medium text-accent">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-accent-soft/90 text-sm font-medium text-accent">
             Drop .txt or .csv file to load identifiers
           </div>
         )}
       </div>
 
       {emptySubmitError && (
-        <p role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-status-invalid">
+        <p role="alert" className="mt-2.5 flex items-center gap-1.5 text-sm text-status-invalid">
           <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
           <span>Enter at least one CIN or LLPIN before checking.</span>
         </p>
       )}
 
       {lineCount > MAX_RECOMMENDED_BATCH_SIZE && (
-        <p className="mt-2 flex items-center gap-1.5 text-sm text-status-warn">
+        <p className="mt-2.5 flex items-center gap-1.5 text-sm text-status-warn">
           <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
           <span>
-            Large list ({lineCount.toLocaleString()} entries). Results are paginated at 50 rows per
-            page to keep scrolling smooth.
+            Large list ({lineCount.toLocaleString()} entries). Results are paginated to keep
+            scrolling smooth.
           </span>
         </p>
       )}
 
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      {/* Clean action bar: secondary tools left, primary India-green CTA right */}
+      <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={onSubmit}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#138808] px-5 text-sm font-medium text-white transition-colors duration-150 ease-smooth hover:bg-[#0f6e06] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#138808] focus-visible:ring-offset-2 sm:w-auto"
+            onClick={onLoadSample}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border hairline bg-surface px-3 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
-            <span>Check identifiers</span>
+            <ListChecks className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.6} />
+            <span>Load Sample List</span>
           </button>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".txt,.csv"
+            onChange={handleFileChange}
+            className="sr-only"
+            aria-label="Import identifiers from a text or CSV file"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border hairline bg-surface px-3 text-xs font-medium text-ink-secondary transition-colors duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <Upload className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.6} />
+            <span>Import File (.txt/.csv)</span>
+          </button>
+
+          {canClean && (
             <button
               type="button"
-              onClick={onLoadSample}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border hairline bg-surface px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 sm:flex-none"
+              onClick={onCleanBatch}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#cfd5c3] bg-[#eef0e6] px-3 text-xs font-medium text-[#3d4433] transition-colors duration-150 ease-smooth hover:bg-[#e3e7d7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <Sparkles className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
-              <span>Load sample list</span>
+              <Wand2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span>Clean Batch</span>
             </button>
+          )}
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".txt,.csv"
-              onChange={handleFileChange}
-              className="sr-only"
-              aria-label="Import identifiers from a text or CSV file"
-            />
+          {value.length > 0 && (
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border hairline bg-surface px-3.5 text-sm font-medium text-ink-secondary transition-colors duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
+              onClick={onClear}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border hairline bg-surface px-3 text-xs font-medium text-ink-muted transition-colors duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <Upload className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
-              <span>Import file</span>
+              {results.length > 0 ? (
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+              ) : (
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+              )}
+              <span>Clear</span>
             </button>
-
-            {canClean && (
-              <button
-                type="button"
-                onClick={onCleanBatch}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#cfd5c3] bg-[#eef0e6] px-3.5 text-sm font-medium text-[#3d4433] transition-colors duration-150 ease-smooth hover:bg-[#e3e7d7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
-              >
-                <Wand2 className="h-4 w-4" strokeWidth={1.5} />
-                <span>Clean batch</span>
-              </button>
-            )}
-
-            {value.length > 0 && (
-              <button
-                type="button"
-                onClick={onClear}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium text-ink-muted transition-colors duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1"
-              >
-                <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
-                <span>Clear</span>
-              </button>
-            )}
-          </div>
+          )}
         </div>
 
-        <p className="hidden text-xs text-ink-muted sm:flex sm:items-center sm:gap-1.5">
-          <span>Shortcut:</span>
-          <kbd className="rounded border hairline bg-raised px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary">
-            Ctrl
+        <button
+          type="button"
+          onClick={onSubmit}
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#138808] px-4 text-sm font-medium text-white shadow-[0_2px_6px_rgba(19,136,8,0.28)] transition-colors duration-150 ease-smooth hover:bg-[#0f6e06] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#138808] focus-visible:ring-offset-2 sm:w-auto"
+        >
+          <CheckCircle2 className="h-4 w-4" strokeWidth={1.7} />
+          <span>Check Identifiers</span>
+          <kbd className="hidden rounded bg-white/15 px-1.5 py-0.5 font-mono text-[11px] font-normal text-white/95 sm:inline">
+            Ctrl + Enter
           </kbd>
-          <span>+</span>
-          <kbd className="rounded border hairline bg-raised px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary">
-            Enter
-          </kbd>
-        </p>
+        </button>
       </div>
     </section>
   );

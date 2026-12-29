@@ -10,8 +10,8 @@ import { ResultFilter, SummaryBar } from './components/SummaryBar';
 import { BatchAnalytics } from './components/BatchAnalytics';
 import { Dither } from './components/Dither';
 import { ResultsList } from './components/ResultsList';
-import { MastheadSpecimen, NoFilterMatches } from './components/EmptyAndErrorStates';
-import { FormatDisclaimer, FormatReferenceModal } from './components/FormatDisclaimer';
+import { MastheadSpecimen, NoFilterMatches, SpecimenId, SpecimenTabs } from './components/EmptyAndErrorStates';
+import { FormatDisclaimer, FormatReferenceModal, ReferenceTab } from './components/FormatDisclaimer';
 
 function countNonEmptyLines(text: string): number {
   if (!text.trim()) return 0;
@@ -25,7 +25,8 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState<ResultFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
-  const [showReference, setShowReference] = useState(false);
+  const [referenceTab, setReferenceTab] = useState<ReferenceTab | null>(null);
+  const [specimenId, setSpecimenId] = useState<SpecimenId>('plc');
   const [copiedToast, setCopiedToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -180,10 +181,7 @@ export default function App() {
       </div>
 
       <div className="relative z-10 flex min-h-screen flex-col">
-      <Header
-        showReference={showReference}
-        onToggleReference={() => setShowReference((prev) => !prev)}
-      />
+      <Header onOpenReference={(tab) => setReferenceTab(tab)} />
 
       {/* Official deep-navy registry masthead with subtle geometric seal watermark */}
       <section className="no-print relative overflow-hidden bg-[#0b1633] text-white">
@@ -223,10 +221,13 @@ export default function App() {
                 catch exact formatting errors — all locally in your browser.
               </p>
               <div className="mt-6 h-[2px] w-14 bg-[#d99b26]" aria-hidden="true" />
+              <div className="mt-6">
+                <SpecimenTabs selectedId={specimenId} onSelect={setSpecimenId} />
+              </div>
             </div>
 
             <div className="lg:col-span-6">
-              <MastheadSpecimen />
+              <MastheadSpecimen selectedId={specimenId} />
             </div>
           </div>
         </div>
@@ -239,6 +240,7 @@ export default function App() {
             value={input}
             lineCount={lineCount}
             emptySubmitError={emptySubmitError}
+            results={batch?.results}
             onChange={handleInputChange}
             onSubmit={() => runValidation(input)}
             onLoadSample={handleLoadSample}
@@ -247,8 +249,12 @@ export default function App() {
           />
         </div>
 
-        {showReference && (
-          <FormatReferenceModal onClose={() => setShowReference(false)} />
+        {referenceTab && (
+          <FormatReferenceModal
+            key={referenceTab}
+            initialTab={referenceTab}
+            onClose={() => setReferenceTab(null)}
+          />
         )}
 
         {batch && (

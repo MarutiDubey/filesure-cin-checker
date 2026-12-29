@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { AlertTriangle, BookOpen, Search, X } from 'lucide-react';
 import { COMPANY_TYPE_CODES, STATE_CODES } from '../data/mcaCodes';
 
-type ReferenceTab = 'overview' | 'types' | 'states';
+export type ReferenceTab = 'overview' | 'types' | 'states';
 
 interface FormatReferenceModalProps {
+  initialTab?: ReferenceTab;
   onClose: () => void;
 }
 
-export function FormatReferenceModal({ onClose }: FormatReferenceModalProps) {
-  const [activeTab, setActiveTab] = useState<ReferenceTab>('overview');
+export function FormatReferenceModal({ initialTab = 'overview', onClose }: FormatReferenceModalProps) {
+  const [activeTab, setActiveTab] = useState<ReferenceTab>(initialTab);
   const [stateSearch, setStateSearch] = useState('');
 
   useEffect(() => {

@@ -158,11 +158,10 @@ export function ResultsList({
               <SortableTh label="Identifier" field="identifier" activeField={sortField} dir={sortDir} onSort={handleSort} className="min-w-[230px] px-3" />
               <SortableTh label="Status" field="status" activeField={sortField} dir={sortDir} onSort={handleSort} className="px-3" />
               <th className="py-3 px-3 font-medium">Entity</th>
-              <th className="py-3 px-3 font-medium">Listed</th>
               <SortableTh label="State" field="state" activeField={sortField} dir={sortDir} onSort={handleSort} className="px-3" />
               <SortableTh label="Year" field="year" activeField={sortField} dir={sortDir} onSort={handleSort} className="px-3" />
               <th className="py-3 px-3 font-medium">Type</th>
-              <th className="no-print w-12 py-3 pl-2 pr-4 font-medium" aria-label="Details" />
+              <th className="no-print py-3 pl-2 pr-5 text-right font-medium">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[rgba(15,23,42,0.06)]">
@@ -335,10 +334,10 @@ function InlineCopyButton({
       onClick={handleCopy}
       aria-label={copied ? `Copied ${value}` : `Copy ${value}`}
       title={copied ? 'Copied' : 'Copy identifier'}
-      className="no-print inline-flex h-6 w-6 items-center justify-center rounded text-ink-muted/60 opacity-0 transition-[opacity,color,background-color] duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent group-hover:opacity-100"
+      className="no-print inline-flex h-8 w-8 items-center justify-center rounded-lg border hairline bg-surface text-ink-secondary transition-colors duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-status-valid" strokeWidth={1.75} />
+        <Check className="h-3.5 w-3.5 text-[#138808]" strokeWidth={1.85} />
       ) : (
         <Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
       )}
@@ -354,16 +353,17 @@ function DesktopRow({
   onNotifyCopy,
   onQuickFix,
 }: RowProps) {
-  const { entry, isValid, details, issues, warnings, statusLabel, cinSegments } = result;
+  const { entry, isValid, details, issues, warnings, statusLabel, cinSegments, kind } = result;
   const isNumericYear = details ? /^[0-9]{4}$/.test(details.incorporationYear) : false;
   const quickFix = getQuickFixSuggestion(result);
+  const rowTone = !isValid && kind !== 'UNKNOWN' ? 'bg-red-50/55 hover:bg-red-50/85' : 'hover:bg-canvas/70';
 
   return (
     <>
       <tr
         onClick={onToggle}
-        className={`group cursor-pointer transition-colors duration-150 ease-smooth hover:bg-canvas/70 ${
-          isExpanded ? 'bg-canvas/60' : ''
+        className={`cursor-pointer transition-colors duration-150 ease-smooth ${
+          isExpanded ? 'bg-canvas/80' : rowTone
         }`}
       >
         <td className="py-3.5 pl-5 pr-2 font-mono text-[13px] text-ink-muted tabular-nums">
@@ -371,43 +371,34 @@ function DesktopRow({
         </td>
         <td className="py-3.5 px-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-[13px] font-medium text-ink-primary tabular-nums">
+            <span className="font-mono text-[13px] font-semibold text-ink-primary tabular-nums">
               <HighlightText text={entry.normalized} query={searchQuery} />
             </span>
-            <InlineCopyButton value={entry.normalized} onNotifyCopy={onNotifyCopy} />
-            {entry.isDuplicate && (
-              <span className="rounded bg-status-warnSoft px-1.5 py-0.5 text-[11px] font-medium text-status-warn">
-                Dup #{entry.duplicateOfLine}
-              </span>
-            )}
-            {quickFix && onQuickFix && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onQuickFix(entry.lineNumber, quickFix);
-                }}
-                className="no-print rounded border border-[#138808]/40 bg-[#f0fdf4] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#138808] transition-colors duration-150 ease-smooth hover:bg-[#138808] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#138808]"
-              >
-                Fix → {quickFix}
-              </button>
-            )}
           </div>
           {!isValid && issues.length > 0 && (
-            <p className="mt-1 text-xs leading-snug text-status-invalid">
+            <p className="mt-1 text-xs leading-snug text-ink-secondary">
               <HighlightText text={issues[0].message} query={searchQuery} />
               {issues.length > 1 ? ` (+${issues.length - 1} more)` : ''}
             </p>
           )}
         </td>
         <td className="py-3.5 px-3 whitespace-nowrap">
-          <StatusBadge isValid={isValid} label={statusLabel} hasWarnings={warnings.length > 0} />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatusBadge
+              isValid={isValid}
+              label={statusLabel}
+              hasWarnings={warnings.length > 0}
+              isUnknown={kind === 'UNKNOWN'}
+            />
+            {entry.isDuplicate && (
+              <span className="rounded-md bg-status-warnSoft px-1.5 py-0.5 text-[11px] font-medium text-status-warn">
+                Dup #{entry.duplicateOfLine}
+              </span>
+            )}
+          </div>
         </td>
         <td className="py-3.5 px-3 whitespace-nowrap text-ink-secondary">
-          {details ? details.entityType : result.kind === 'UNKNOWN' ? '—' : result.kind === 'CIN' ? 'Company' : 'LLP'}
-        </td>
-        <td className="py-3.5 px-3 whitespace-nowrap text-ink-secondary">
-          {details ? details.listingStatus : '—'}
+          {details ? details.entityType : kind === 'UNKNOWN' ? '—' : kind === 'CIN' ? 'Company' : 'LLP'}
         </td>
         <td className="py-3.5 px-3 whitespace-nowrap text-ink-secondary">
           {details ? (
@@ -424,53 +415,80 @@ function DesktopRow({
           )}
         </td>
         <td
-          className={`py-3.5 px-3 whitespace-nowrap text-ink-secondary ${
-            isNumericYear ? 'font-mono text-[13px] tabular-nums' : 'text-ink-muted'
+          className={`py-3.5 px-3 whitespace-nowrap ${
+            isNumericYear ? 'font-mono text-[13px] text-ink-secondary tabular-nums' : 'text-ink-muted'
           }`}
         >
-          {details ? <HighlightText text={details.incorporationYear} query={searchQuery} /> : '—'}
-        </td>
-        <td className="py-3.5 px-3 whitespace-nowrap text-ink-secondary">
           {details ? (
-            cinSegments?.companyType ? (
-              <span title={details.companyType} className="inline-flex items-center gap-1.5">
-                <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-xs font-medium text-ink-primary">
-                  <HighlightText text={cinSegments.companyType} query={searchQuery} />
-                </span>
-                <span className="hidden text-xs text-ink-secondary xl:inline">
-                  <HighlightText text={cinSegments.companyTypeLabel ?? ''} query={searchQuery} />
-                </span>
-              </span>
+            isNumericYear ? (
+              <HighlightText text={details.incorporationYear} query={searchQuery} />
             ) : (
-              <HighlightText text={details.companyType} query={searchQuery} />
+              '—'
             )
           ) : (
             '—'
           )}
         </td>
-        <td className="py-3.5 pl-2 pr-4 text-right">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggle();
-            }}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition-colors duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            aria-expanded={isExpanded}
-            aria-label={isExpanded ? 'Hide breakdown' : 'Show breakdown'}
-          >
-            {isExpanded ? (
-              <ChevronUp className="h-4 w-4" strokeWidth={1.5} />
+        <td className="py-3.5 px-3">
+          {details ? (
+            cinSegments?.companyType ? (
+              <div className="leading-tight">
+                <span className="font-mono text-xs font-semibold text-ink-primary">
+                  <HighlightText text={cinSegments.companyType} query={searchQuery} />
+                </span>
+                <p className="mt-0.5 text-[11px] text-ink-muted">
+                  <HighlightText text={cinSegments.companyTypeLabel ?? ''} query={searchQuery} />
+                </p>
+              </div>
             ) : (
-              <ChevronDown className="h-4 w-4" strokeWidth={1.5} />
+              <div className="leading-tight">
+                <span className="font-mono text-xs font-semibold text-ink-primary">LLP</span>
+                <p className="mt-0.5 text-[11px] text-ink-muted">Domestic</p>
+              </div>
+            )
+          ) : (
+            '—'
+          )}
+        </td>
+        <td className="no-print py-3.5 pl-2 pr-5 text-right whitespace-nowrap">
+          <div className="inline-flex items-center justify-end gap-1.5">
+            {quickFix && onQuickFix ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onQuickFix(entry.lineNumber, quickFix);
+                }}
+                className="rounded-lg border border-status-invalid/30 bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-status-invalid transition-colors duration-150 ease-smooth hover:bg-[#138808] hover:border-[#138808] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#138808]"
+              >
+                Fix → {quickFix}
+              </button>
+            ) : (
+              <InlineCopyButton value={entry.normalized} onNotifyCopy={onNotifyCopy} />
             )}
-          </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle();
+              }}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 ease-smooth hover:bg-raised hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              aria-expanded={isExpanded}
+              aria-label={isExpanded ? 'Hide breakdown' : 'Show breakdown'}
+            >
+              {isExpanded ? (
+                <ChevronUp className="h-4 w-4" strokeWidth={1.5} />
+              ) : (
+                <ChevronDown className="h-4 w-4" strokeWidth={1.5} />
+              )}
+            </button>
+          </div>
         </td>
       </tr>
 
       {isExpanded && (
-        <tr className="bg-canvas/50">
-          <td colSpan={9} className="px-5 py-4">
+        <tr className="bg-canvas/55">
+          <td colSpan={8} className="px-5 py-4">
             <ExpandedDetails result={result} onNotifyCopy={onNotifyCopy} />
           </td>
         </tr>
@@ -504,7 +522,12 @@ function MobileCard({
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <StatusBadge isValid={isValid} label={statusLabel} hasWarnings={warnings.length > 0} />
+            <StatusBadge
+              isValid={isValid}
+              label={statusLabel}
+              hasWarnings={warnings.length > 0}
+              isUnknown={result.kind === 'UNKNOWN'}
+            />
             {entry.isDuplicate && (
               <span className="rounded bg-status-warnSoft px-1.5 py-0.5 text-[11px] font-medium text-status-warn">
                 Duplicate of #{entry.duplicateOfLine}
@@ -585,24 +608,33 @@ function StatusBadge({
   isValid,
   label,
   hasWarnings,
+  isUnknown = false,
 }: {
   isValid: boolean;
   label: string;
   hasWarnings: boolean;
+  isUnknown?: boolean;
 }) {
+  if (isUnknown) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-slate-600 px-2.5 py-0.5 text-xs font-medium text-white">
+        <span>{label}</span>
+      </span>
+    );
+  }
+
   if (isValid) {
     return (
       <span className="inline-flex items-center gap-1.5">
-        <span className="inline-flex items-center gap-1 rounded-md bg-status-validSoft px-2 py-0.5 text-xs font-medium text-status-valid">
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-[#138808] ring-1 ring-inset ring-[#138808]/20">
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
           <span>{label}</span>
         </span>
         {hasWarnings && (
           <span
-            className="inline-flex items-center gap-1 rounded-md bg-status-warnSoft px-1.5 py-0.5 text-[11px] font-medium text-status-warn"
+            className="inline-flex items-center gap-1 rounded-full bg-[#eef0e6] px-2 py-0.5 text-[11px] font-medium text-[#3d4433]"
             title="Expand row to view note"
           >
-            <AlertTriangle className="h-3 w-3 shrink-0" strokeWidth={1.5} />
             <span>Note</span>
           </span>
         )}
@@ -611,8 +643,8 @@ function StatusBadge({
   }
 
   return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-status-invalidSoft px-2 py-0.5 text-xs font-medium text-status-invalid">
-      <XCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+    <span className="inline-flex items-center gap-1 rounded-full bg-status-invalid px-2.5 py-0.5 text-xs font-medium text-white">
+      <XCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
       <span>{label}</span>
     </span>
   );
