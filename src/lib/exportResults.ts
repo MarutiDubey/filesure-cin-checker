@@ -1,7 +1,14 @@
 import { ValidationResult } from '../types/identifier';
 
-function escapeCsvCell(value: string): string {
-  const safe = value.replace(/\r?\n/g, ' ');
+const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
+/**
+ * Escapes CSV cells per RFC-4180 and neutralizes spreadsheet formula injection
+ * (cells starting with =, +, -, @, tab, or CR) for safe opening in Excel/Sheets.
+ */
+export function escapeCsvCell(value: string): string {
+  const flat = value.replace(/\r?\n/g, ' ');
+  const safe = FORMULA_PREFIX.test(flat) ? `'${flat}` : flat;
   if (/[",]/.test(safe)) {
     return `"${safe.replace(/"/g, '""')}"`;
   }
@@ -50,7 +57,10 @@ export function buildCsv(results: ValidationResult[]): string {
     .join('\r\n');
 }
 
-export function downloadCsv(results: ValidationResult[], filename = 'filesure-cin-llpin-results.csv'): void {
+export function downloadCsv(
+  results: ValidationResult[],
+  filename = 'filesure-cin-llpin-results.csv',
+): void {
   const csv = buildCsv(results);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);

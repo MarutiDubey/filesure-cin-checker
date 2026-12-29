@@ -132,10 +132,11 @@ export function SummaryBar({
               strokeWidth={1.5}
             />
             <input
+              id="results-search-input"
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Filter results"
+              placeholder="Filter results (Ctrl+K)"
               aria-label="Filter results"
               className="h-8 w-full rounded-md border hairline bg-surface pl-8 pr-3 text-sm text-ink-primary placeholder:text-ink-muted transition-colors duration-150 ease-smooth focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />

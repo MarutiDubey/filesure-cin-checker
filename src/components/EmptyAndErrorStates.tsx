@@ -185,6 +185,19 @@ export function MastheadSpecimen() {
 export function NoFilterMatches({ onReset }: { onReset: () => void }) {
   return (
     <div className="rounded-xl border hairline bg-surface px-6 py-12 text-center">
+      <svg
+        width="48"
+        height="48"
+        viewBox="0 0 48 48"
+        fill="none"
+        className="mx-auto mb-3 text-ink-muted/50"
+        aria-hidden="true"
+      >
+        <rect x="6" y="10" width="36" height="28" rx="6" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M6 18h36" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="24" cy="28" r="4.5" stroke="currentColor" strokeWidth="1.5" />
+        <path d="m27.5 31.5 3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
       <p className="text-sm font-medium text-ink-primary">No matching entries</p>
       <p className="mt-1 text-sm text-ink-secondary">
         Try clearing your search term or switching back to all results.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SAMPLE_IDENTIFIERS_TEXT } from './data/sampleIdentifiers';
 import { checkIdentifiers, CheckBatchOutput } from './lib/checkIdentifiers';
 import { downloadCsv } from './lib/exportResults';
@@ -24,6 +24,19 @@ export default function App() {
   const [showReference, setShowReference] = useState(false);
 
   const lineCount = countNonEmptyLines(input);
+
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        const searchEl = document.getElementById('results-search-input');
+        const targetEl = searchEl ?? document.getElementById('identifier-input');
+        targetEl?.focus();
+      }
+    }
+    document.addEventListener('keydown', handleShortcut);
+    return () => document.removeEventListener('keydown', handleShortcut);
+  }, []);
 
   function runValidation(text: string) {
     if (!text.trim()) {
@@ -103,9 +116,28 @@ export default function App() {
         onToggleReference={() => setShowReference((prev) => !prev)}
       />
 
-      {/* Official deep-navy registry masthead */}
-      <section className="no-print bg-[#0b1633] text-white">
-        <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-12 lg:px-10">
+      {/* Official deep-navy registry masthead with subtle geometric seal watermark */}
+      <section className="no-print relative overflow-hidden bg-[#0b1633] text-white">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 400 400"
+          className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] text-[#f5c96b]/[0.06]"
+          fill="none"
+        >
+          <circle cx="200" cy="200" r="180" stroke="currentColor" strokeWidth="1" />
+          <circle cx="200" cy="200" r="144" stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" />
+          <circle cx="200" cy="200" r="108" stroke="currentColor" strokeWidth="1" />
+          <circle cx="200" cy="200" r="24" stroke="currentColor" strokeWidth="1.2" />
+          {Array.from({ length: 24 }, (_, i) => {
+            const angle = (i * 15 * Math.PI) / 180;
+            const x1 = 200 + Math.cos(angle) * 24;
+            const y1 = 200 + Math.sin(angle) * 24;
+            const x2 = 200 + Math.cos(angle) * 108;
+            const y2 = 200 + Math.sin(angle) * 108;
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="0.9" />;
+          })}
+        </svg>
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-12 lg:px-10">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
             <div className="lg:col-span-6">
               <h1 className="max-w-[16ch] font-display text-[38px] font-medium leading-[1.08] tracking-[-0.02em] text-white sm:text-[54px]">

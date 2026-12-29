@@ -79,9 +79,23 @@ export function ResultsList({ results, page, onPageChange }: ResultsListProps) {
     });
   }
 
+  function handleExpandAllVisible() {
+    setExpandedKeys((prev) => {
+      const next = new Set(prev);
+      for (const r of pageItems) {
+        next.add(`${r.entry.lineNumber}-${r.entry.normalized}`);
+      }
+      return next;
+    });
+  }
+
   function handleCollapseAll() {
     setExpandedKeys(new Set());
   }
+
+  const allVisibleExpanded =
+    pageItems.length > 0 &&
+    pageItems.every((r) => expandedKeys.has(`${r.entry.lineNumber}-${r.entry.normalized}`));
 
   function handleSort(field: SortField) {
     if (sortField === field) {
@@ -95,18 +109,32 @@ export function ResultsList({ results, page, onPageChange }: ResultsListProps) {
 
   return (
     <div className="print-reset-shadow rounded-xl border hairline bg-surface">
-      {expandedKeys.size >= 2 && (
-        <div className="no-print flex items-center justify-between border-b hairline bg-canvas/60 px-5 py-2 text-xs text-ink-muted">
-          <span className="font-mono tabular-nums">{expandedKeys.size} rows expanded</span>
-          <button
-            type="button"
-            onClick={handleCollapseAll}
-            className="font-medium text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:rounded"
-          >
-            Collapse all
-          </button>
+      <div className="no-print flex items-center justify-between border-b hairline bg-canvas/55 px-5 py-2 text-xs text-ink-muted">
+        <span className="font-mono tabular-nums">
+          {pageItems.length} shown
+          {expandedKeys.size > 0 ? ` · ${expandedKeys.size} expanded` : ''}
+        </span>
+        <div className="flex items-center gap-3">
+          {expandedKeys.size > 0 && (
+            <button
+              type="button"
+              onClick={handleCollapseAll}
+              className="font-medium text-ink-secondary transition-colors duration-150 ease-smooth hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:rounded"
+            >
+              Collapse all
+            </button>
+          )}
+          {!allVisibleExpanded && (
+            <button
+              type="button"
+              onClick={handleExpandAllVisible}
+              className="font-medium text-accent transition-colors duration-150 ease-smooth hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:rounded"
+            >
+              Expand all
+            </button>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Desktop table */}
       <div className="hidden overflow-x-auto md:block">
