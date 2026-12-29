@@ -7,7 +7,7 @@ import { InputPanel } from './components/InputPanel';
 import { ResultFilter, SummaryBar } from './components/SummaryBar';
 import { ResultsList } from './components/ResultsList';
 import { MastheadSpecimen, NoFilterMatches } from './components/EmptyAndErrorStates';
-import { FormatDisclaimer, FormatReferencePanel } from './components/FormatDisclaimer';
+import { FormatDisclaimer, FormatReferenceModal } from './components/FormatDisclaimer';
 
 function countNonEmptyLines(text: string): number {
   if (!text.trim()) return 0;
@@ -145,7 +145,9 @@ export default function App() {
           />
         </div>
 
-        {showReference && <FormatReferencePanel />}
+        {showReference && (
+          <FormatReferenceModal onClose={() => setShowReference(false)} />
+        )}
 
         {batch && (
           <section aria-label="Validation results" className="fade-rise space-y-5 pt-2">

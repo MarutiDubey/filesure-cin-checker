@@ -111,7 +111,7 @@ FileSure/
 - `ResultsList.tsx` — Desktop table with sortable columns (`#`, `Identifier`, `Status`, `State`, `Year`), hover inline `Copy ID`, multi-expand comparison (`Collapse all` when 2+ expanded), mobile stacked cards, duplicate badges, and 50-row pagination.
 - `CinAnatomyStrip.tsx` — Hairline bracketed 6-part visual segment breakdown (`[1]`, `[2–6]`, `[7–8]`, `[9–12]`, `[13–15]`, `[16–21]`) highlighting error segments in red.
 - `EmptyAndErrorStates.tsx` — Initial CIN anatomy guide and empty-filter state with reset button.
-- `FormatDisclaimer.tsx` — Expandable MCA format reference panel (company type codes + state notes) and footer disclaimer distinguishing format validation from official MCA verification.
+- `FormatDisclaimer.tsx` — Accessible `FormatReferenceModal` popup (CIN & LLPIN structure table, 12 company types with manual-difference notes, searchable state/RoC directory with legacy notes, Esc/backdrop close) and footer disclaimer distinguishing format validation from official MCA verification.
 
 ---
 

@@ -34,15 +34,24 @@ export const STATE_CODES: Record<string, CodeEntry> = {
   BR: { label: 'Bihar' },
   CG: { label: 'Chhattisgarh' },
   CH: { label: 'Chandigarh' },
-  DD: { label: 'Daman and Diu' },
+  DD: {
+    label: 'Daman and Diu',
+    note: 'Legacy territory code (now merged with Dadra and Nagar Haveli); does not establish current office location.',
+  },
   DL: { label: 'Delhi' },
-  DN: { label: 'Dadra and Nagar Haveli' },
+  DN: {
+    label: 'Dadra and Nagar Haveli',
+    note: 'Legacy territory code (now merged with Daman and Diu); does not establish current office location.',
+  },
   GA: { label: 'Goa' },
   GJ: { label: 'Gujarat' },
   HP: { label: 'Himachal Pradesh' },
   HR: { label: 'Haryana' },
   JH: { label: 'Jharkhand' },
-  JK: { label: 'Jammu and Kashmir' },
+  JK: {
+    label: 'Jammu and Kashmir',
+    note: 'Encoded regional code; older CINs may not distinguish between Jammu & Kashmir and Ladakh.',
+  },
   KA: { label: 'Karnataka' },
   KL: { label: 'Kerala' },
   LA: { label: 'Ladakh' },
@@ -108,10 +117,22 @@ export const COMPANY_TYPE_CODES: Record<string, CodeEntry> = {
   NPL: { label: 'Not-for-Profit Company (Section 8)' },
   ULL: { label: 'Public Unlimited Liability Company' },
   ULT: { label: 'Private Unlimited Liability Company' },
-  FLC: { label: 'Financial Lease Company (Public)' },
-  FTC: { label: 'Subsidiary of a Foreign Company' },
-  GAP: { label: 'General Association (Public)' },
-  GAT: { label: 'General Association (Private)' },
+  FLC: {
+    label: 'Financial Lease / Foreign Public Company (FLC)',
+    note: 'Government manuals differ: some describe FLC as a public financial lease company while others describe a foreign public limited company. Check MCA master data for the exact classification.',
+  },
+  FTC: {
+    label: 'Subsidiary of a Foreign Company',
+    note: 'Older and newer government manuals describe FTC slightly differently; verify exact entity classification on MCA records.',
+  },
+  GAP: {
+    label: 'General Association (Public)',
+    note: 'Government manuals use varying expansions for GAP; consult official MCA records for the exact classification.',
+  },
+  GAT: {
+    label: 'General Association (Private)',
+    note: 'Government manuals use varying expansions for GAT; consult official MCA records for the exact classification.',
+  },
 };
 
 /**

@@ -90,6 +90,19 @@ describe('validateCin', () => {
     expect(check('U74999MH2026PTC123456', 2026).isValid).toBe(true);
   });
 
+  it('emits neutral notes for disputed company classifications (FLC, FTC, GAP, GAT) and legacy UT codes (DD, DN, JK)', () => {
+    for (const type of ['FLC', 'FTC', 'GAP', 'GAT']) {
+      const res = check(`U74999MH2020${type}123456`);
+      expect(res.isValid).toBe(true);
+      expect(res.warnings.some((w) => w.startsWith(`${type}:`))).toBe(true);
+    }
+    for (const code of ['DD', 'DN', 'JK']) {
+      const res = check(`U74999${code}2018PTC123456`);
+      expect(res.isValid).toBe(true);
+      expect(res.warnings.some((w) => w.startsWith(`${code}:`))).toBe(true);
+    }
+  });
+
   it('emits a semantic warning for unusual L + PTC or L + OPC combinations', () => {
     const ptc = check('L72200KA2018PTC111222');
     expect(ptc.isValid).toBe(true);

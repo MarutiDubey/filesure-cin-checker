@@ -160,6 +160,8 @@ export function validateCin(entry: ParsedEntry, currentYear = new Date().getFull
       actual: companyType,
       message: `Positions 13–15 company classification code "${companyType}" is not recognized.`,
     });
+  } else if (companyTypeEntry.note) {
+    warnings.push(`${companyType}: ${companyTypeEntry.note}`);
   }
 
   if (!ASCII_DIGITS.test(registrationNumber)) {
