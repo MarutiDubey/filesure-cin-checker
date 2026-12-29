@@ -1,0 +1,421 @@
+================================================================================
+FILESURE — CIN & LLPIN CHECKER: COMPLETE HINGLISH TECHNICAL STUDY GUIDE
+================================================================================
+
+NOTE:
+Ye ek technical learning & architecture guide hai taaki tum poora project
+deeply samajh sako aur 30-min interview mein apne shabdon mein explain kar sako.
+(Video ke liye script mat padhna — sirf concepts samajh ke naturally bolna!)
+
+
+================================================================================
+1. PROJECT OVERALL KYA KARTA HAI AUR KAISE WORK KARTA HAI
+================================================================================
+
+FileSure CIN & LLPIN Checker ek 100% client-side (browser-only) web app hai.
+Ismein koi backend, database, ya login nahi hai. Saari processing user ke
+laptop/phone ke browser mein hi hoti hai — isliye pasted corporate data kabhi
+kisi server pe upload nahi hota.
+
+User kya karta hai:
+  - One or more CINs (Indian Companies, 21 characters) aur LLPINs (Indian LLPs,
+    8 characters including hyphen) ek-ek line mein paste karta hai — ya .txt /
+    .csv file drag-drop / import karta hai.
+  - "Check identifiers" (ya Ctrl+Enter) dabata hai.
+
+App kya return karta hai:
+  - Har entry ka exact format status: "Format valid" ya "Format invalid"
+    ya "Unsupported format"
+  - Entity type: Company, LLP, ya Unknown
+  - Valid CIN ke liye decode karke batata hai:
+      * Listing status (Listed / Unlisted)
+      * NIC Industry code (5 digits)
+      * State / RoC jurisdiction code & full name
+      * Year of incorporation (4 digits, 1850 se current year tak)
+      * Company classification (PLC, PTC, OPC, GOI, SGC, NPL, etc.)
+      * Registration serial number (6 digits)
+  - Valid LLPIN ke liye:
+      * State, Year, Listing status, NIC code -> "Not applicable"
+      * Kyun? Kyunki LLPIN sequential ID hai; usmein ye data encode nahi hota.
+  - Invalid entries ke liye:
+      * Generic "Invalid" nahi — har segment ka exact error message!
+      * Example: position, expected format, actual value, kitne characters kam/zyada.
+      * Expanded CIN view mein red '^' error pointers exact galat chars ke neeche.
+  - Extras:
+      * Live Caret Segment Ruler (typing karte waqt cursor kis segment pe hai)
+      * Auto-fix ("Fix -> AAA-1234"), "Clean batch", "Remove duplicates"
+      * Interactive ContextMeter analytics dials (Validation + Distribution)
+      * Search highlight (<mark>), Sortable table, Multi-expand compare,
+        Copy ID + Toast, Per-page selector (25/50/100), CSV export (formula-safe),
+        Print/PDF report, Format Reference Modal (searchable states & types).
+
+SABSE IMPORTANT 3-LAYER HONESTY RULE:
+  A. Format validation (Syntactic)  -> Structure sahi hai ya nahi?  [IMPLEMENTED]
+  B. Information extraction         -> Segments ka meaning kya hai? [IMPLEMENTED]
+  C. Official MCA verification      -> Company actually registered/active hai?
+                                       [NOT IMPLEMENTED — live MCA API nahi hai]
+
+  Isliye UI mein kabhi "Verified" ya "Active Company" nahi likha hai —
+  hamesha "Format valid" / "Format invalid" likha hai!
+
+
+================================================================================
+2. TECHNOLOGIES AUR UNKA ACTUAL USE
+================================================================================
+
+  - React 18.3.1        -> UI components, state (useState), event handling
+  - TypeScript 5.7.2    -> Compile-time safety (simple interfaces & types only;
+                           no heavy generics). Typos/missing fields pakadta hai.
+  - Vite 6.0.7          -> Fast dev server + optimized production bundle (dist/)
+  - Tailwind CSS 3.4.17 -> Utility-first styling, responsive grid, print CSS
+  - lucide-react        -> Consistent 16px stroke-1.5 icons (no emojis, aur
+                           @hugeicons add karne ki jagah isko reuse kiya!)
+  - motion              -> Smooth spring animations ContextMeter radial dial ke liye
+  - Vitest 2.1.8        -> Fast unit tests pure TypeScript logic ke liye (26/26)
+  - WebGL2 (Raw)        -> Dither background (zero extra 3D library like Three.js)
+  - GitHub Actions      -> CI workflow (.github/workflows/tests.yml) — har push pe
+                           npm ci + npm test + npm run build auto run hota hai
+  - Vercel Config       -> vercel.json (SPA rewrite + security + cache headers)
+
+  KYUN NAHI ADD KIYA:
+  - No Redux / Zustand  -> Local React useState kaafi simple & readable hai.
+  - No Backend / DB     -> Format validation purely deterministic math/rules hai.
+  - No Chart.js/Recharts-> ContextMeter SVG dial already lightweight & interactive.
+  - No @hugeicons       -> lucide-react already installed tha (no duplicate icons).
+
+
+================================================================================
+3. HAR FOLDER AUR FILE KA PURPOSE
+================================================================================
+
+FileSure/
+├── index.html                        # Entry HTML, Google Fonts (Instrument Sans,
+│                                     # Newsreader, Instrument Serif, IBM Plex Mono),
+│                                     # inline SVG "FS" favicon
+├── package.json                      # Dependencies & scripts (dev, build, test)
+├── tailwind.config.js                # Colors, font families, easing token
+├── tsconfig.json                     # Strict TypeScript compiler rules
+├── vite.config.ts                    # Vite + Vitest config (node environment)
+├── vercel.json                       # SPA rewrite + security/cache headers
+├── README.md                         # Public repo documentation
+├── .github/workflows/tests.yml       # Auto CI (test + build on push/PR to main)
+├── Documentation/
+│   ├── assignment.txt                # Original take-home brief
+│   ├── implementation_plan.md        # Master plan + AI steering rules
+│   ├── implementation-notes.md       # Living technical/QA record (real status)
+│   └── project-guide-hinglish.txt    # Ye detailed Hinglish study guide
+└── src/
+    ├── main.tsx                      # React root mount (StrictMode)
+    ├── index.css                     # Tailwind layers, #ffb647 selection/caret,
+    │                                 # custom scrollbars, .font-instrument-serif,
+    │                                 # fade-rise animation, @media print report CSS
+    ├── App.tsx                       # Main container: state, keyboard shortcuts
+    │                                 # (Ctrl+K), copy toast, Dither BG, Hero masthead,
+    │                                 # FormatReferenceModal, BatchAnalytics, SummaryBar,
+    │                                 # ResultsList
+    ├── types/
+    │   └── identifier.ts             # Shared TS types: IdentifierKind, EntityType,
+    │                                 # ParsedEntry, ValidationIssue, CinSegments,
+    │                                 # ExtractedDetails, ValidationResult, BatchSummary
+    ├── data/
+    │   ├── mcaCodes.ts               # Single source of truth: Listing codes (L/U),
+    │   │                             # State/RoC codes + legacy/ambiguous notes
+    │   │                             # (TG/TS, OD/OR, UT/UR/UK, DD/DN/JK, ME),
+    │   │                             # 12 Company Type codes + manual-conflict notes
+    │   │                             # (FLC, FTC, GAP, GAT), MIN_INCORPORATION_YEAR=1850
+    │   └── sampleIdentifiers.ts      # 12 synthetic/illustrative demo lines
+    ├── lib/                          # PURE DOMAIN ENGINE (ZERO React imports!)
+    │   ├── parseInput.ts             # Split lines, trim, uppercase, line#, duplicate Map
+    │   ├── validateCin.ts            # 21-char CIN: all 6 segments checked independently
+    │   ├── validateLlpin.ts          # 8-char domestic LLPIN (AAA-1234) validator
+    │   ├── checkIdentifiers.ts       # Orchestrator: classifyIdentifier() + summary counts
+    │   ├── caretInspector.ts         # Live textarea cursor -> active segment + hint
+    │   ├── fixBatch.ts               # getQuickFixSuggestion, cleanBatchText,
+    │   │                             # needsBatchCleanup, replaceLine
+    │   ├── exportResults.ts          # RFC-4180 CSV + Excel formula-injection guard
+    │   └── __tests__/                # 5 Vitest test files (26 unit tests total)
+    │       ├── validateCin.test.ts   # 10 tests (valid, types, state notes, lengths,
+    │       │                         # 6 simultaneous errors, years, L+PTC, non-ASCII)
+    │       ├── validateLlpin.test.ts # 4 tests (valid, Not applicable, missing hyphen,
+    │       │                         # wrong lengths/chars)
+    │       ├── checkIdentifiers.test.ts # 3 tests (empty, mixed order/dups/NOT-VALID,
+    │       │                            # 5,000-entry performance batch)
+    │       ├── caretAndFix.test.ts   # 6 tests (caret segments, errors, auto-fix, clean)
+    │       └── exportResults.test.ts # 3 tests (formula injection, RFC-4180 escaping)
+    └── components/
+        ├── Header.tsx                # Dark-navy top bar, custom FS document-check SVG,
+        │                             # "Format reference" modal button
+        ├── EmptyAndErrorStates.tsx   # MastheadSpecimen (Listed PLC / Private PTC /
+        │                             # Domestic LLP live anatomy switcher) +
+        │                             # NoFilterMatches empty state with geometric SVG
+        ├── InputPanel.tsx            # Multiline textarea, synced line-number gutter,
+        │                             # Live Caret Segment Ruler, drag-drop .txt/.csv,
+        │                             # Check identifiers (India green #138808),
+        │                             # Load sample, Import file, Clean batch, Clear
+        ├── BatchAnalytics.tsx        # Connects batch results -> 2 ContextMeter dials
+        ├── ContextMeter.tsx / .css   # React Bits segmented radial dial (TS port),
+        │                             # hover/click-to-pin, lucide ChevronDown reused
+        ├── SummaryBar.tsx            # Unified 4-stat ledger strip (CountUp) acting as
+        │                             # quick filters + stacked proportion bar + sticky
+        │                             # brass active tabs + Ctrl+K search + Remove dups
+        │                             # + Export CSV + Print button
+        ├── CountUp.tsx               # Zero-dependency rAF number counter (reduced motion)
+        ├── ResultsList.tsx           # Desktop sortable table + mobile stacked cards,
+        │                             # multi-expand rows, inline hover Copy ID,
+        │                             # "Fix -> AAA-1234" button, Expand/Collapse all,
+        │                             # Per-page selector (25/50/100) + pagination
+        ├── CinAnatomyStrip.tsx       # Color-underlined 21-char sliced ribbon +
+        │                             # compiler-style '^' error pointers under bad chars
+        ├── HighlightText.tsx         # Inline <mark> search query highlighter (#ffb647)
+        ├── FormatDisclaimer.tsx      # FormatReferenceModal popup (3 tabs + state search
+        │                             # + Esc/backdrop close) + footer disclaimer with
+        │                             # gray-olive MCA highlights
+        └── Dither.tsx / .css         # React Bits WebGL2 Bayer monochrome wave BG
+                                      # (waveColor #bcbcbc, backgroundColor #120f17)
+
+
+================================================================================
+4. FRONTEND KA COMPLETE DATA FLOW (END-TO-END TRACE)
+================================================================================
+
+Maan lo user ne paste kiya:
+  Line 1:  "  l17110mh1973plc019786  "
+  Line 2:  ""
+  Line 3:  "AAA1234"
+  Line 4:  "NOT-VALID"
+  Line 5:  "L17110MH1973PLC019786"
+
+Step-by-step flow:
+
+  [1] User Input (InputPanel.tsx)
+        |  Click "Check identifiers" (or Ctrl+Enter)
+        v
+  [2] App.tsx -> runValidation(text)
+        |  Check if !text.trim() -> inline empty alert (no crash!)
+        |  Otherwise call checkIdentifiers(text)
+        v
+  [3] parseInput(rawInput)  [src/lib/parseInput.ts]
+        |  - Split on /\r?\n/ (Windows + Mac/Linux line endings safe)
+        |  - Skip blank lines (Line 2 skipped, par line numbers preserved!)
+        |  - Trim whitespace + uppercase -> normalized
+        |  - Track flags: wasLowercase, hadSurroundingWhitespace
+        |  - Track duplicates using Map<string, number>:
+        |      Line 1: seen.set("L17110MH1973PLC019786", 1) -> isDuplicate=false
+        |      Line 5: seen.get(...) returns 1 -> isDuplicate=true, duplicateOfLine=1
+        v
+  [4] classifyIdentifier(normalized)  [src/lib/checkIdentifiers.ts]
+        |  - Line 1 (21 chars) -> 'CIN'
+        |  - Line 3 (AAA1234)  -> 'LLPIN' (missing-hyphen typo catch!)
+        |  - Line 4 (NOT-VALID)-> 'UNKNOWN' (hyphen ke baad koi digit nahi!)
+        |  - Line 5 (21 chars) -> 'CIN'
+        v
+  [5] Independent Validators (no shared/mixed regex!)
+        |  - validateCin(entry):   checks length=21 + all 6 segments independently
+        |  - validateLlpin(entry): checks length=8 + hyphen at [4] + 3 letters + 4 digits
+        |  - UNKNOWN:              returns clear Unsupported format issue
+        v
+  [6] Information Extraction (Strict Guard!)
+        |  - Valid CIN   -> details populated (decoded fields) + cinSegments
+        |  - Valid LLPIN -> details populated with "Not applicable" for state/year/etc.
+        |  - Invalid     -> details = null (kabhi misleading partial data nahi!)
+        v
+  [7] BatchSummary + ValidationResult[] returned to App.tsx
+        |  - Input order 100% preserved
+        |  - Counts computed: total, validCount, invalidCount, companyCount,
+        |                     llpCount, unknownCount, duplicateCount
+        v
+  [8] React Rendering
+        |  - BatchAnalytics -> 2 ContextMeter dials (Valid/Needs review/Invalid & CIN/LLPIN/Unknown)
+        |  - SummaryBar     -> 4 clickable stats + brass active filter tabs + search + actions
+        |  - ResultsList    -> filtered + sorted + paginated rows
+        |                      Row expand -> CinAnatomyStrip ('^' pointers) + Copy ID
+        |                      Row 3 -> "Fix -> AAA-1234" button (updates Line 3 + re-checks!)
+
+
+================================================================================
+5. REACT STATE, PROPS & IMPORTANT FUNCTIONS
+================================================================================
+
+App.tsx mein SIRF clean local useState hooks hain (no Redux/Context overuse):
+  - input            : textarea ki current raw string
+  - batch            : CheckBatchOutput | null ({ results, summary })
+  - emptySubmitError : boolean (khali submit pe inline alert dikhane ke liye)
+  - activeFilter     : 'all' | 'valid' | 'invalid' | 'cin' | 'llpin' | 'duplicates'
+  - searchQuery      : filter input string (Ctrl+K se focus)
+  - page             : current pagination page (1-indexed)
+  - showReference    : FormatReferenceModal popup open/close boolean
+  - copiedToast      : string | null (bottom-right toast ID text)
+
+Derived values (no unnecessary useMemo/useEffect!):
+  - lineCount        : countNonEmptyLines(input)
+  - filteredResults  : batch.results.filter(...) — filter tab + search text
+
+Action handlers (immutable updates):
+  - handleCleanBatch()       -> cleanBatchText(input, false) -> re-run validation
+  - handleRemoveDuplicates() -> cleanBatchText(input, true)  -> re-run validation
+  - handleQuickFix(ln, rep)  -> replaceLine(input, ln, rep)  -> re-run validation
+  - showCopyToast(value)     -> toast show + auto clear after 2200ms (cleanup on unmount)
+
+Stable list keys:
+  - ResultsList mein har row ka key: `${result.entry.lineNumber}-${result.entry.normalized}`
+    (array index nahi — taaki sorting/filtering mein React state mix na ho!)
+
+
+================================================================================
+6. CIN & LLPIN VALIDATION LOGIC (EXAMPLES KE SAATH)
+================================================================================
+
+A. CIN — EXACTLY 21 UPPERCASE ASCII CHARACTERS
+   Format: [L|U] [5 digits] [2 letters] [4 digits] [3 letters] [6 digits]
+   Example: L17110MH1973PLC019786
+
+   Pos   | Slice   | Rule                              | Meaning
+   ------|---------|-----------------------------------|-------------------------
+   1     | L       | Must be 'L' or 'U'                | Listed
+   2-6   | 17110   | 5 ASCII digits (0-9)              | NIC industry code
+   7-8   | MH      | 2 ASCII letters in STATE_CODES    | Maharashtra
+   9-12  | 1973    | 4 ASCII digits (1850-currentYear) | Year of incorporation
+   13-15 | PLC     | 3 ASCII letters in COMPANY_TYPE   | Public Limited Company
+   16-21 | 019786  | 6 ASCII digits (0-9)              | RoC registration serial
+
+   Important edge cases handled in validateCin.ts:
+   1. Multiple simultaneous errors:
+      Input: "X74A99ZZ2099XYZ12345A"
+      Saare 6 segment errors EK SAATH report hote hain (fail-fast nahi karta!).
+      CinAnatomyStrip unke neeche '^' pointers dikhata hai.
+   2. Wrong length:
+      Input: "U74999MH2020PTC12345" (20 chars)
+      Error: "Expected exactly 21 characters, received 20 (1 character(s) too short)."
+   3. Disallowed / non-ASCII / internal spaces / hyphens:
+      ASCII_ALPHANUMERIC = /^[A-Z0-9]+$/ -> Unicode lookalikes ya hidden spaces
+      turant catch ho jaate hain.
+   4. Semantic warnings (valid format, par CA ko review note):
+      - L + PTC ya L + OPC -> Private/OPC normally unlisted ('U') hoti hain.
+      - TG / TS -> Sources conflict on primary vs legacy Telangana code.
+      - OD / OR -> OR legacy Odisha code hai.
+      - DD / DN / JK -> Legacy UT / regional notes.
+      - FLC / FTC / GAP / GAT -> Govt manuals mein definitions vary karte hain.
+      - ME -> Ambiguous (Nagpur sub-RoC vs legacy Meghalaya).
+      - Lowercase / leading-trailing whitespace -> Normalize karke note dikhata hai.
+
+B. LLPIN — EXACTLY 8 CHARACTERS (7 ALPHANUMERIC + 1 HYPHEN)
+   Format: [3 uppercase letters]-[4 digits]
+   Example: AAA-1234
+
+   Pos   | Slice | Rule
+   ------|-------|------------------------------------
+   1-3   | AAA   | 3 uppercase ASCII letters (A-Z)
+   4     | -     | Mandatory single hyphen '-'
+   5-8   | 1234  | 4 ASCII digits (0-9)
+
+   Important edge cases:
+   - Missing hyphen "AAA1234": Clear message + 1-click "Fix -> AAA-1234" button!
+   - Wrong lengths: "AA-1234" (7 chars), "AAA-12345" (9 chars) -> rejected.
+   - Misplaced chars: "AA1-1234", "AAA-12A4", "AAA--123" -> rejected.
+   - Foreign LLPIN (FLLPIN): Alag format hai, clearly "out of scope" documented.
+   - Never invents State/Year/Listing for LLPs -> always "Not applicable".
+
+
+================================================================================
+7. IMPORTANT CODE — LINE-BY-LINE CONCEPT EXPLANATION
+================================================================================
+
+(a) Duplicate detection — src/lib/parseInput.ts
+    const seen = new Map<string, number>();
+    const firstSeenLine = seen.get(normalized);
+    const isDuplicate = firstSeenLine !== undefined;
+    if (!isDuplicate) seen.set(normalized, lineNumber);
+
+    Matlab: Map mein O(1) fast lookup hota hai. Pehli baar ID milne pe uska
+    lineNumber store hota hai. Dobara wahi normalized ID milne par `isDuplicate`
+    true ho jaata hai aur `duplicateOfLine` original row number batata hai.
+    (Isse 5,000 entries bhi milliseconds mein process ho jaate hain!)
+
+(b) Smart classifier bug & fix — src/lib/checkIdentifiers.ts
+    PEHLE (BUG):
+      if (/^[A-Z0-9]{2,4}-[A-Z0-9]{3,5}$/.test(normalized)) return 'LLPIN';
+    Problem: "NOT-VALID" mein 3 letters + hyphen + 5 letters hain — ye bhi
+    match ho gaya aur galti se 'LLPIN' ban gaya! (Vitest Run 1: 15/16 passed!)
+
+    AB (FIXED):
+      if (/^[A-Z0-9]{2,4}-[A-Z0-9]*[0-9][A-Z0-9]*$/.test(normalized) && normalized.length <= 10)
+        return 'LLPIN';
+      if (/^[A-Z]{3}[0-9]{4}$/.test(normalized)) return 'LLPIN';
+    Matlab: Hyphen ke baad kam se kam 1 digit zaroori hai (max length 10).
+    Ab "NOT-VALID" cleanly 'UNKNOWN' classify hota hai! (Vitest: 26/26 passed!)
+
+(c) CSV Formula Injection Guard — src/lib/exportResults.ts
+    const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+    const safe = FORMULA_PREFIX.test(flat) ? `'${flat}` : flat;
+
+    Matlab: Agar koi attacker ya broken paste `=HYPERLINK("...")` ya `+cmd|calc`
+    likh de aur CA wo CSV Excel mein khole, to leading `'` (apostrophe) use plain
+    text bana deta hai — Excel formula execute nahi karta!
+
+(d) Hero stacking-context overlap bug & fix — src/App.tsx
+    PEHLE (BUG): Hero <section> pe `relative overflow-hidden` laga tha (SVG
+    watermark clip karne ke liye) aur InputPanel pe `-mt-10` negative margin tha.
+    Because `relative` created a new CSS stacking context aur `<main>` unpositioned
+    tha, hero ne InputPanel ka upar wala 40px ("Paste CINs or LLPINs") hide kar
+    diya!
+    AB (FIXED): `-mt-10` hata kar normal vertical flow (`pt-8 sm:pt-10` on <main>)
+    rakha — ab hero aur input panel structurally kabhi overlap nahi kar sakte
+    (measured desktop gap = 40px).
+
+
+================================================================================
+8. TESTING SUMMARY (ACTUAL EXECUTED RESULTS)
+================================================================================
+
+Command run: npm test -- --run
+  - validateLlpin.test.ts    ->  4 passed
+  - validateCin.test.ts      -> 10 passed
+  - checkIdentifiers.test.ts ->  3 passed (includes 5,000-entry batch test)
+  - caretAndFix.test.ts      ->  6 passed
+  - exportResults.test.ts    ->  3 passed
+  TOTAL                      -> 5 test files, 26 / 26 PASSED
+
+Command run: npm run build (tsc -b && vite build)
+  - Strict TypeScript check + Vite production bundle: PASSED (0 errors)
+
+GitHub Actions CI: .github/workflows/tests.yml
+  - Runs automatically on every push & PR to main.
+
+
+================================================================================
+9. INTERVIEW MEIN CONFIDENTLY EXPLAIN KARNE KE KEY POINTS
+================================================================================
+
+1. "Sabse pehle maine domain accuracy pe kaam kiya"
+   -> 3-layer honesty: Format validity != Info extraction != Official MCA check.
+   -> Real ambiguities document kiye: TG/TS, OD/OR, DD/DN/JK, ME, FLC/FTC/GAP/GAT.
+
+2. "Architecture simple par clean rakhi"
+   -> Pure TypeScript domain logic (src/lib/) with ZERO React imports.
+   -> Har module ka ek hi kaam (parse, classify, validateCin, validateLlpin,
+      caretInspector, fixBatch, exportResults).
+
+3. "Edge cases & security dono cover kiye"
+   -> False positives (20/22 char, bad state/type, future year, missing hyphen,
+      non-ASCII/internal spaces) & false negatives (lowercase, whitespace, legacy
+      codes).
+   -> CSV formula-injection neutralization + 5,000-line pagination.
+
+4. "AI steering aur real bugs pakadne ke examples"
+   -> Bug 1: NOT-VALID ko classifyIdentifier ne LLPIN samjha -> Vitest ne pakda
+             -> hyphen ke baad digit require karke fix kiya.
+   -> Bug 2: Hero SVG ke `relative overflow-hidden` ne `-mt-10` InputPanel hide
+             kiya -> visual audit se pakda -> negative margin hata ke fix kiya.
+   -> Trade-off: React Bits ka WarpText intentionally reject kiya (readability +
+                 bundle size) aur @hugeicons avoid karke lucide-react reuse kiya.
+
+5. "Live modification question aaye to kya bolna hai?"
+   -> Naya state code add karna ho: sirf src/data/mcaCodes.ts mein 1 line.
+   -> Naya company type code: sirf src/data/mcaCodes.ts mein 1 line.
+   -> Naya year limit: src/data/mcaCodes.ts -> MIN_INCORPORATION_YEAR.
+   -> Naya export column: sirf src/lib/exportResults.ts.
+   -> (Because Single Source of Truth!)
+
+================================================================================
+END OF STUDY GUIDE
+================================================================================
