@@ -190,7 +190,7 @@ export default function App() {
         <svg
           aria-hidden="true"
           viewBox="0 0 400 400"
-          className="pointer-events-none absolute -right-24 -top-24 z-0 h-[420px] w-[420px] text-[#f5c96b]/[0.06]"
+          className="pointer-events-none absolute -right-24 -top-24 z-0 h-[420px] w-[420px] text-[#f5c96b]/[0.21]"
           fill="none"
         >
           <circle cx="200" cy="200" r="180" stroke="currentColor" strokeWidth="1" />
