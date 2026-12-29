@@ -5,6 +5,7 @@ import { downloadCsv } from './lib/exportResults';
 import { Header } from './components/Header';
 import { InputPanel } from './components/InputPanel';
 import { ResultFilter, SummaryBar } from './components/SummaryBar';
+import { BatchAnalytics } from './components/BatchAnalytics';
 import { ResultsList } from './components/ResultsList';
 import { MastheadSpecimen, NoFilterMatches } from './components/EmptyAndErrorStates';
 import { FormatDisclaimer, FormatReferenceModal } from './components/FormatDisclaimer';
@@ -183,6 +184,8 @@ export default function App() {
 
         {batch && (
           <section aria-label="Validation results" className="fade-rise space-y-5 pt-2">
+            <BatchAnalytics results={batch.results} />
+
             <SummaryBar
               summary={batch.summary}
               activeFilter={activeFilter}

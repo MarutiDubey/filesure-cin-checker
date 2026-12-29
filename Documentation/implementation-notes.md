@@ -107,6 +107,7 @@ FileSure/
 - `CountUp.tsx` — Zero-dependency animated numeric counter inspired by React Bits' `CountUp` pattern (`prefers-reduced-motion` aware, tabular figures, rAF cleanup). Avoids installing `framer-motion`/`motion` for 4 counters.
 - `Header.tsx` — Brand mark (`FS`), product title, and format reference drawer toggle.
 - `InputPanel.tsx` — Multiline textarea with synced line-number gutter (up to 1,000 lines), `.txt`/`.csv` drag-and-drop & `Import file`, live entry counter, `Check identifiers`, `Load sample list`, `Clear`, `Ctrl/Cmd+Enter` shortcut, empty submit alert, and large-list (> 5,000) notice.
+- `BatchAnalytics.tsx` — Two side-by-side SVG donut analytics cards (`Validation Analytics`: Valid format / Needs review / Invalid; `Identifier Distribution`: CIN / LLPIN / Unknown) with zero chart library overhead and synchronized progress bars.
 - `SummaryBar.tsx` — Unified ledger summary strip (`Checked`, `Format valid`, `Format invalid`, `Duplicates`) acting as quick filters with stacked proportion bar, sticky underline filter tabs, search input, `Export CSV`, and `Print` report trigger.
 - `ResultsList.tsx` — Desktop table with sortable columns (`#`, `Identifier`, `Status`, `State`, `Year`), hover inline `Copy ID`, multi-expand comparison (`Collapse all` when 2+ expanded), mobile stacked cards, duplicate badges, and 50-row pagination.
 - `CinAnatomyStrip.tsx` — Hairline bracketed 6-part visual segment breakdown (`[1]`, `[2–6]`, `[7–8]`, `[9–12]`, `[13–15]`, `[16–21]`) highlighting error segments in red.
