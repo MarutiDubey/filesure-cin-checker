@@ -8,6 +8,7 @@ import { Header } from './components/Header';
 import { InputPanel } from './components/InputPanel';
 import { ResultFilter, SummaryBar } from './components/SummaryBar';
 import { BatchAnalytics } from './components/BatchAnalytics';
+import { Dither } from './components/Dither';
 import { ResultsList } from './components/ResultsList';
 import { MastheadSpecimen, NoFilterMatches } from './components/EmptyAndErrorStates';
 import { FormatDisclaimer, FormatReferenceModal } from './components/FormatDisclaimer';
@@ -156,7 +157,29 @@ export default function App() {
     : [];
 
   return (
-    <div className="bg-dotted flex min-h-screen flex-col text-ink-primary">
+    <div className="relative flex min-h-screen flex-col bg-[#120f17] text-ink-primary">
+      {/* Dark black-gray Bayer Dither background (exact usage example settings) */}
+      <div
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed inset-0 z-0"
+      >
+        <Dither
+          waveColor="#bcbcbc"
+          backgroundColor="#120f17"
+          ditherMode="bayer"
+          colorNum={4}
+          pixelSize={2}
+          waveSpeed={0.05}
+          waveFrequency={3}
+          waveAmplitude={0.3}
+          mouseEffect="erase"
+          mouseRadius={0.3}
+          clickRipple={true}
+          dpr={1.5}
+        />
+      </div>
+
+      <div className="relative z-10 flex min-h-screen flex-col">
       <Header
         showReference={showReference}
         onToggleReference={() => setShowReference((prev) => !prev)}
@@ -167,7 +190,7 @@ export default function App() {
         <svg
           aria-hidden="true"
           viewBox="0 0 400 400"
-          className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] text-[#f5c96b]/[0.06]"
+          className="pointer-events-none absolute -right-24 -top-24 z-0 h-[420px] w-[420px] text-[#f5c96b]/[0.06]"
           fill="none"
         >
           <circle cx="200" cy="200" r="180" stroke="currentColor" strokeWidth="1" />
@@ -265,6 +288,7 @@ export default function App() {
       </main>
 
       <FormatDisclaimer />
+      </div>
 
       {copiedToast && (
         <div

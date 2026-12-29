@@ -93,7 +93,7 @@ export function SummaryBar({
       </div>
 
       {/* Sticky filter tabs (FileSure brass active pill) + search + export + print */}
-      <div className="no-print sticky top-0 z-20 -mx-1 flex flex-col gap-3 border-b hairline bg-[#f4f6fa]/95 px-1 py-2.5 backdrop-blur-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="no-print sticky top-0 z-20 flex flex-col gap-3 rounded-xl border hairline bg-surface/95 px-4 py-2.5 shadow-[0_6px_18px_rgba(11,22,51,0.12)] backdrop-blur-sm lg:flex-row lg:items-center lg:justify-between">
         <div
           className="flex flex-nowrap items-center gap-1.5 overflow-x-auto"
           role="tablist"
